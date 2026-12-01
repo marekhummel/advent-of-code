@@ -39,9 +39,10 @@ impl AocRunner {
     }
 
     fn run(&self, day: u8, part: u8, sample: bool) -> Result<ProblemResult, String> {
-        let Some(solution) = self.solutions.get(&day) else {
-            return Ok(ProblemResult::Unsolved);
-        };
+        let solution = self
+            .solutions
+            .get(&day)
+            .ok_or_else(|| format!("No solution registered for day {day}"))?;
         let prefix = if sample { "sample" } else { "input" };
         let mut filename = format!("inputs/{}/{prefix}{day:02}.txt", self.year);
         if !Path::new(&filename).exists() {

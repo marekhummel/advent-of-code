@@ -12,7 +12,7 @@ class Status(Enum):
 
     NO_SAMPLE = "<No Sample Defined>"
     NO_PART_TWO = "<No Part Two>"
-    NOT_IMPLEMENTED = "<Not Implemented>"
+    # An implemented solution deliberately declines this particular case
     UNSOLVED = "<Unsolved>"
 
     def __str__(self) -> str:

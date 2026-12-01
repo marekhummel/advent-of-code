@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from lib.python.solution import ProblemInput, ProblemResult, Solution, Status
+from lib.python.solution import ProblemInput, ProblemResult, Solution
 
 
 class Runner:
@@ -26,8 +26,8 @@ class Runner:
         Parse DAY, PART and MODE (real or sample), then print one answer.
 
         Invalid arguments exit with code 2. Missing input exits with code 1.
-        Unregistered days and unimplemented parts print informational results
-        and exit successfully.
+        Unregistered days exit with code 1. Explicit Unsolved results are
+        informational and exit successfully.
         Unexpected errors retain their traceback.
         """
         parser = argparse.ArgumentParser(description=__doc__)
@@ -37,8 +37,7 @@ class Runner:
         args = parser.parse_args()
         sample = args.mode == "sample"
         if args.day not in self.solutions:
-            print(Status.UNSOLVED)
-            return
+            sys.exit(f"No solution registered for day {args.day}")
         solution = self.solutions[args.day]
         solve = solution.part1 if args.part == 1 else solution.part2
         prefix = "sample" if sample else "input"

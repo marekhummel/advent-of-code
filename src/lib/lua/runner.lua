@@ -1,10 +1,8 @@
-local solution = require("lib.lua.solution")
-
 local runner = {}
 
 ---Run one DAY PART MODE case; batches and verification belong to the scripts
 ---Read input lines and print the result, falling back to a part-specific filename if needed
----Exit with code 2 for invalid arguments or code 1 if the input cannot be read
+---Exit with code 2 for invalid arguments or code 1 for a missing registration or unreadable input
 ---@param year integer
 ---@param solutions table<integer, AocSolution>
 ---@param args string[] Arguments in DAY PART MODE order, with mode real or sample
@@ -28,8 +26,8 @@ function runner.run(year, solutions, args)
 
     local implementation = solutions[day]
     if implementation == nil then
-        print(solution.Status.Unsolved)
-        return
+        io.stderr:write("Error: No solution registered for day " .. day .. "\n")
+        os.exit(1)
     end
     local solve = implementation[part == 1 and "part1" or "part2"]
 

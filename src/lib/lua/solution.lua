@@ -2,7 +2,7 @@
 local Status = {
     NoSample = "<No Sample Defined>",
     NoPartTwo = "<No Part Two>",
-    NotImplemented = "<Not Implemented>",
+    -- An implemented solution deliberately declines this particular case
     Unsolved = "<Unsolved>",
 }
 

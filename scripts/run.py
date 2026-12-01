@@ -76,8 +76,8 @@ def run_case(
         if actual:
             detail += f"; got: {actual!r}"
         return "FAILED", detail + (f"\n{result.stderr.rstrip()}" if result.stderr else ""), elapsed
-    if actual in ("<Not Implemented>", "<Unsolved>"):
-        status, detail = "NOT SOLVED", actual
+    if actual == "<Unsolved>":
+        status, detail = "UNSOLVED", actual
     else:
         try:
             expected = get_answer(year, day, part, mode)
@@ -106,7 +106,9 @@ def main() -> int:
     parser.add_argument("--mode", choices=("real", "sample", "both"), default="both")
     parser.add_argument("--optimize", choices=("debug", "fast"), default="fast")
     parser.add_argument(
-        "--failures-only", action="store_true", help="Show failures and totals only"
+        "--hide-passed",
+        action="store_true",
+        help="Hide passing cases but show all other results and totals",
     )
     args = parser.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
@@ -120,28 +122,26 @@ def main() -> int:
     ]
     if not projects:
         parser.error("No matching year/language entry points found")
+    max_day = max(25 if year < 2025 else 12 for year, _, _ in projects)
+    if args.day is not None and not 1 <= args.day <= max_day:
+        parser.error(f"Day must be between 1 and {max_day} for the selected projects")
     totals: Counter[str] = Counter()
     modes = ("sample", "real") if args.mode == "both" else (args.mode,)
     parts = (args.part,) if args.part is not None else (1, 2)
     for year, language, project in projects:
         last_day = 25 if year < 2025 else 12
         days = [args.day] if args.day is not None else list(range(1, last_day + 1))
-        if args.day is None:
-            suffix = ".hpp" if language == "cpp" else Path(ENTRY_POINTS[language]).suffix
-            days = [
-                day
-                for day in days
-                if (
-                    project
-                    / "solutions"
-                    / (
-                        f"day{day:02}/solution.go"
-                        if language == "golang"
-                        else f"day{day:02}{suffix}"
-                    )
-                ).is_file()
-            ]
-        days = [day for day in days if 1 <= day <= last_day]
+        suffix = ".hpp" if language == "cpp" else Path(ENTRY_POINTS[language]).suffix
+        days = [
+            day
+            for day in days
+            if 1 <= day <= last_day
+            and (
+                project
+                / "solutions"
+                / (f"day{day:02}/solution.go" if language == "golang" else f"day{day:02}{suffix}")
+            ).is_file()
+        ]
         if not days:
             continue
         prefix = f"[{language:6}] {year} " if len(projects) > 1 else ""
@@ -173,17 +173,19 @@ def main() -> int:
                         language, year, day, part, mode, args.optimize
                     )
                     totals[status] += 1
-                    if not args.failures_only or status == "FAILED":
+                    if not args.hide_passed or status != "PASS":
                         label = "SAMP" if mode == "sample" else "REAL"
                         status_label = f"[{status}]:"
                         print(
                             f"{prefix}D{day:02} P{part} {label} ({elapsed:9.5f} secs) "
-                            f"{status_label:13}  {detail}",
+                            f"{status_label:11}  {detail}",
                             flush=True,
                         )
+    if not totals:
+        parser.error("No matching solution files found")
     print(
         f"VERIFIED: {totals['PASS']} passed, {totals['FAILED']} failed, "
-        f"{totals['NOT SOLVED']} not solved, {totals['UNKNOWN']} unknown",
+        f"{totals['UNSOLVED']} unsolved, {totals['UNKNOWN']} unknown",
         flush=True,
     )
     return int(totals["FAILED"] > 0)

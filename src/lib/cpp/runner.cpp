@@ -13,7 +13,6 @@ std::ostream& operator<<(std::ostream& output, Status status) {
     switch (status) {
     case Status::NoSample: return output << "<No Sample Defined>";
     case Status::NoPartTwo: return output << "<No Part Two>";
-    case Status::NotImplemented: return output << "<Not Implemented>";
     case Status::Unsolved: return output << "<Unsolved>";
     }
     throw std::logic_error("Invalid result status");
@@ -35,8 +34,8 @@ int run(int argc, char* argv[], int year, const std::unordered_map<int, Solution
 
     const auto entry = solutions.find(day);
     if (entry == solutions.end()) {
-        std::cout << Status::Unsolved << '\n';
-        return 0;
+        std::cerr << "Error: No solution registered for day " << day << '\n';
+        return 1;
     }
     const auto solve = part == 1 ? entry->second.part1 : entry->second.part2;
 

@@ -10,7 +10,12 @@
 namespace aoc {
 
 using Input = std::vector<std::string>;
-enum class Status { NoSample, NoPartTwo, NotImplemented, Unsolved };
+enum class Status {
+    NoSample,
+    NoPartTwo,
+    // An implemented solution deliberately declines this particular case
+    Unsolved
+};
 using Signed = std::intmax_t;
 using Unsigned = std::uintmax_t;
 using Result = std::variant<Signed, Unsigned, std::string, Status>;
@@ -25,9 +30,10 @@ struct Solution {
 
 std::ostream &operator<<(std::ostream &output, Status status);
 
-// Run DAY PART MODE (real|sample). Unregistered/unfinished solutions succeed; errors go to stderr.
+// Run DAY PART MODE (real|sample). Missing registrations fail; errors go to stderr.
 int run(int argc, char *argv[], int year, const std::unordered_map<int, Solution> &solutions);
 
 } // namespace aoc
 
-#define AOC_SOLUTION(day) ::aoc::Solution{day::part1, day::part2}
+#define AOC_SOLUTION(day)                                                                          \
+    ::aoc::Solution { day::part1, day::part2 }

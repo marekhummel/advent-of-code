@@ -26,7 +26,7 @@ func NewSolution(part1, part2 Part) Solution {
 
 // Run parses DAY PART MODE (real or sample), loads input and prints one answer to stdout.
 // Invalid arguments exit with code 2; execution errors are printed to stderr
-// and exit with code 1. Unregistered days and unimplemented parts are informational.
+// and exit with code 1. Unregistered days are errors; Unsolved results are informational.
 // Batch execution and verification belong to the scripts.
 func Run(year int, solutions map[int]Solution) {
 	args := os.Args[1:]
@@ -40,7 +40,7 @@ func Run(year int, solutions map[int]Solution) {
 	}
 	solution, ok := solutions[day]
 	if !ok {
-		fmt.Println(Unsolved)
+		fail(fmt.Errorf("No solution registered for day %d", day))
 		return
 	}
 	solve := solution.part1

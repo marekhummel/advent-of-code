@@ -8,12 +8,12 @@ defmodule DayXX do
   def part1(input, _is_sample) do
     _lines = ProblemInput.lines(input)
 
-    :not_implemented
+    :unsolved
   end
 
   def part2(input, _is_sample) do
     _lines = ProblemInput.lines(input)
 
-    :not_implemented
+    :unsolved
   end
 end

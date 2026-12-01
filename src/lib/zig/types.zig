@@ -5,9 +5,9 @@ const Size = cartesian.Size;
 
 pub const Result = union(enum) {
     NoSample,
-    Unsolved,
-    NotImplemented,
     NoPartTwo,
+    /// An implemented solution deliberately declines this particular case
+    Unsolved,
     Signed: i128,
     Unsigned: u128,
     String: []const u8,
@@ -44,7 +44,6 @@ pub const Result = union(enum) {
         return try switch (self) {
             .NoSample => writer.print("<No Sample Defined>", .{}),
             .Unsolved => writer.print("<Unsolved>", .{}),
-            .NotImplemented => writer.print("<Not Implemented>", .{}),
             .NoPartTwo => writer.print("<No Part Two>", .{}),
             .Signed => writer.print("{}", .{self.Signed}),
             .Unsigned => writer.print("{}", .{self.Unsigned}),

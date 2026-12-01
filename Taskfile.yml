@@ -57,7 +57,7 @@ tasks:
         {{if .DAY}}--day {{.DAY}}{{end}}
         {{if .PART}}--part {{.PART}}{{end}}
         --mode {{.MODE}} --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
-        {{if and (eq .VERIFY "true") (not .CLI_VERBOSE)}}--failures-only{{end}}
+        {{if and (eq .VERIFY "true") (not .CLI_VERBOSE)}}--hide-passed{{end}}
   verify: &verify
     desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
     vars: {LANGUAGE: '', VERIFY: 'true'}

@@ -3,7 +3,8 @@ import 'dart:io';
 enum Status {
   noSample('<No Sample Defined>'),
   noPartTwo('<No Part Two>'),
-  notImplemented('<Not Implemented>'),
+
+  /// An implemented solution deliberately declines this particular case
   unsolved('<Unsolved>');
 
   final String label;
@@ -18,7 +19,6 @@ sealed class Result {
 
   static const noSample = Result.status(Status.noSample);
   static const noPartTwo = Result.status(Status.noPartTwo);
-  static const notImplemented = Result.status(Status.notImplemented);
   static const unsolved = Result.status(Status.unsolved);
 
   @override
@@ -71,8 +71,8 @@ void run(int year, Map<int, Solution> solutions, List<String> args) {
 
   final solution = solutions[day];
   if (solution == null) {
-    stdout.writeln(Result.unsolved);
-    return;
+    stderr.writeln('Error: No solution registered for day $day');
+    exit(1);
   }
   final solve = part == 1 ? solution.part1 : solution.part2;
 

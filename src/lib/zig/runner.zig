@@ -28,10 +28,8 @@ pub const AocRunner = struct {
         var buffer: [4096]u8 = undefined;
         var stdout = std.Io.File.stdout().writer(process.io, &buffer);
         const implementation = self.solutions.get(day) orelse {
-            const result: types.Result = .Unsolved;
-            try stdout.interface.print("{f}\n", .{result});
-            try stdout.interface.flush();
-            return;
+            std.debug.print("Error: No solution registered for day {d}\n", .{day});
+            return error.MissingSolution;
         };
         const prefix = if (sample) "sample" else "input";
         const filename = try std.fmt.allocPrint(allocator, "inputs/{d}/{s}{d:0>2}.txt", .{ self.year, prefix, day });

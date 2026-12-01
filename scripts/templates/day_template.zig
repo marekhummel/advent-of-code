@@ -9,7 +9,7 @@ pub fn part1(input: *ProblemInput, is_sample: bool, allocator: Allocator) !Resul
     _ = input;
     _ = is_sample;
 
-    return Result.NotImplemented;
+    return Result.Unsolved;
 }
 
 pub fn part2(input: *ProblemInput, is_sample: bool, allocator: Allocator) !Result {
@@ -17,5 +17,5 @@ pub fn part2(input: *ProblemInput, is_sample: bool, allocator: Allocator) !Resul
     _ = is_sample;
     _ = allocator;
 
-    return Result.NotImplemented;
+    return Result.Unsolved;
 }

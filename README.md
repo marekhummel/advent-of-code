@@ -53,8 +53,8 @@ verification and inputs. Use `task --list` to list available tasks.
 | --- | --- |
 | `task list` | List all year/language directories |
 | `task run:<language>` | Run solutions with timing and check their answers |
-| `task verify:<language>` | Run one language, showing failures and a final tally |
-| `task verify` | Run all languages, showing failures and a final tally |
+| `task verify:<language>` | Run one language, hiding passing cases and showing a final tally |
+| `task verify` | Run all languages, hiding passing cases and showing a final tally |
 | `task solutions YEAR=2023 DAY=1` | Show sample and accepted answers for a day |
 | `task input` | Download puzzle inputs |
 | `task cookie` | Import a Firefox session; run on the host |
@@ -128,11 +128,19 @@ Go keeps each day in its own `solutions/dayNN/` package, with the parts in
 | C++ | `AOC_SOLUTION(day01)`; function pointers checked at compile time | `intmax_t`/`uintmax_t`, text and status variant |
 | Go | `lib.NewSolution(part1, part2)` requires two typed, non-nil functions | Generic `Signed`/`Unsigned` constructors widen to 64 bits; formatted answer or status |
 
-Unfinished parts return `NotImplemented`; an unregistered day returns `Unsolved`.
+Batch runs discover days from solution files, including when filtering by day.
+Projects without that day's file are skipped; invalid days and selections with no
+matching solution files are errors. An existing solution file without a registration,
+or a direct runner request for an unregistered day, is an execution error.
+An explicit part function can deliberately return `Unsolved`, including the placeholders
+created by `task newday:<language>` and special cases such as Elixir 2025 day 12's sample.
+Unexpected search failures are execution errors. Verification counts `UNSOLVED`
+separately without failing. Passing cases are hidden; unsolved cases, missing references
+and failures are listed. `--verbose` shows all cases.
 Rust converts integer and text answers with `.into()`.
 `NoSample` (problem statement has no sample) and `NoPartTwo` (typical for day 25)
 are also successful informational outcomes. Every registered day must provide both
-part functions. Unfinished parts explicitly return `NotImplemented`; no default
+part functions. New-day templates explicitly return `Unsolved`; no default
 functions are supplied. Runners load input and call the selected function directly.
 Lua days return plain function tables, validated by `Solution.from(day)` in the year
 entry point. Go containers use `NewSolution` to reject nil part functions.

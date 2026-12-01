@@ -38,9 +38,9 @@ impl ProblemInput {
 #[derive(Debug, PartialEq, Eq)]
 pub enum ProblemResult {
     NoSample,
-    Unsolved,
-    NotImplemented,
     NoPartTwo,
+    /// An implemented solution deliberately declines this particular case
+    Unsolved,
     Signed(i128),
     Unsigned(u128),
     BigInt(BigInt),
@@ -56,7 +56,6 @@ impl Display for ProblemResult {
             ProblemResult::String(v) => write!(f, "{}", v),
             ProblemResult::NoSample => write!(f, "<No Sample Defined>"),
             ProblemResult::Unsolved => write!(f, "<Unsolved>"),
-            ProblemResult::NotImplemented => write!(f, "<Not Implemented>"),
             ProblemResult::NoPartTwo => write!(f, "<No Part Two>"),
         }
     }

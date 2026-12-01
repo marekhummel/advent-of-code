@@ -23,8 +23,8 @@ defmodule AocLib.Runner do
   @doc """
   Parses DAY, PART and MODE (real or sample), then runs the selected case.
   Prints the answer to stdout. Invalid arguments exit with code 2; execution
-  errors are raised and reported on stderr. Unregistered days and
-  results :unsolved, :not_implemented, :no_sample and :no_part_two are informational and exit
+  errors and missing registrations are raised and reported on stderr.
+  Results :unsolved, :no_sample and :no_part_two are informational and exit
   successfully.
   """
   @spec parse_and_run(t(), [String.t()]) :: :ok
@@ -54,7 +54,7 @@ defmodule AocLib.Runner do
     solution = Map.get(runner.solutions, day)
 
     if solution == nil do
-      IO.puts(ProblemResult.format(:unsolved))
+      raise ArgumentError, "No solution registered for day #{day}"
     else
       solve = if part == 1, do: solution.part1, else: solution.part2
       run_solution(runner, day, part, sample, solve)

@@ -5,24 +5,21 @@ import "strconv"
 type status uint8
 
 const (
-	statusNotImplemented status = iota
+	statusUnsolved status = iota
 	statusNoSample
 	statusNoPartTwo
-	statusUnsolved
 )
 
 // Informational results can be returned directly with a nil error.
 var (
-	NotImplemented = Result{status: statusNotImplemented}
-	NoSample       = Result{status: statusNoSample}
-	NoPartTwo      = Result{status: statusNoPartTwo}
-	Unsolved       = Result{status: statusUnsolved}
+	NoSample  = Result{status: statusNoSample}
+	NoPartTwo = Result{status: statusNoPartTwo}
+	// Unsolved indicates an implemented solution deliberately declines this particular case
+	Unsolved = Result{status: statusUnsolved}
 )
 
 func (value status) String() string {
 	switch value {
-	case statusNotImplemented:
-		return "<Not Implemented>"
 	case statusNoSample:
 		return "<No Sample Defined>"
 	case statusNoPartTwo:
@@ -34,7 +31,7 @@ func (value status) String() string {
 	}
 }
 
-// Result holds a formatted answer or a status. Its zero value is NotImplemented.
+// Result holds a formatted answer or a status. Its zero value is Unsolved.
 type Result struct {
 	answer    string
 	hasAnswer bool
