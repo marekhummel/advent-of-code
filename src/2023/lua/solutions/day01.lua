@@ -1,59 +1,55 @@
 local stringx = require("pl.stringx")
 
-local words = stringx.split("one two three four five six seven eight nine")
+local DIGITS =
+    stringx.split("zero one two three four five six seven eight nine 0 1 2 3 4 5 6 7 8 9")
 
----@param line string
----@param spelled boolean
+---@param s string
 ---@return integer
-local function calibration(line, spelled)
+local function value01(s)
+    local first, last = s:match("%d"), s:reverse():match("%d")
+    return assert(math.tointeger(assert(first) .. assert(last)))
+end
+
+---@param s string
+---@return integer
+local function value02(s)
+    local first_position, last_position = math.maxinteger, 0
     local first, last
 
-    for i = 1, #line do
-        -- Check digit
-        local value = tonumber(line:sub(i, i))
-
-        -- Check spelled number
-        if value == nil and spelled then
-            for number, word in ipairs(words) do
-                if stringx.startswith(line:sub(i), word) then
-                    value = number
-                    break
-                end
-            end
-        end
-
-        -- Update first and last found
-        if value then
-            first = first or value
-            last = value
+    for i, d in ipairs(DIGITS) do
+        local position = s:find(d, 1, true)
+        if position and position < first_position then
+            first_position, first = position, (i - 1) % 10
         end
     end
 
-    assert(first and last, "No digit found")
-    return first * 10 + last
+    for i, d in ipairs(DIGITS) do
+        local position = stringx.rfind(s, d)
+        if position and position > last_position then
+            last_position, last = position, (i - 1) % 10
+        end
+    end
+
+    return assert(first, "No digit found") * 10 + assert(last, "No digit found")
 end
 
 ---@param input string[]
----@param _sample boolean
 ---@return AocResult
-local function part1(input, _sample)
+local function part1(input)
     local sum = 0
-    for _, line in ipairs(input) do
-        sum = sum + calibration(line, false)
+    for _, s in ipairs(input) do
+        sum = sum + value01(s)
     end
-
     return sum
 end
 
 ---@param input string[]
----@param _sample boolean
 ---@return AocResult
-local function part2(input, _sample)
+local function part2(input)
     local sum = 0
-    for _, line in ipairs(input) do
-        sum = sum + calibration(line, true)
+    for _, s in ipairs(input) do
+        sum = sum + value02(s)
     end
-
     return sum
 end
 

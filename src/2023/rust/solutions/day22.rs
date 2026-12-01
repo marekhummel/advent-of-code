@@ -99,8 +99,7 @@ fn let_bricks_fall(bricks: &mut [Brick]) {
         while !fb.on_ground() {
             if let Some(lbs) = landed_bricks.get(&(fb.from.z - 1)) {
                 for lb in lbs {
-                    if (fb.from.x <= lb.to.x && lb.from.x <= fb.to.x)
-                        && (fb.from.y <= lb.to.y && lb.from.y <= fb.to.y)
+                    if (fb.from.x <= lb.to.x && lb.from.x <= fb.to.x) && (fb.from.y <= lb.to.y && lb.from.y <= fb.to.y)
                     {
                         fb.supported_by.push(lb.id);
                         support_lookup.entry(lb.id).or_default().push(fb.id);

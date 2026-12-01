@@ -9,8 +9,8 @@
             .hash = "ziglangSet-0.1.0-VUjv0j0bAQCYvGUF3ysXdtbWIL0tboAuicSbbUeHQUHU",
         },
         .zigRegex = .{
-            .url = "https://github.com/zig-utils/zig-regex/archive/main.tar.gz",
-            .hash = "zig_regex-0.2.1-omky0RWyGgAzNOkfsXmYm-kBSWG2aoELeC0IwiirA1cz",
+            .url = "https://github.com/zig-utils/zig-regex/archive/b8b15bedd53273eeb3fb3287a82cbbe5c31eaab6.tar.gz",
+            .hash = "zig_regex-0.5.2-omky0dCcJgDzo9aqhQ4PqnI-0lyhzmNRqvN9uaVAyDVF",
         },
     },
     .paths = .{""},

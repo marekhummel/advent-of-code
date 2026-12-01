@@ -5,5 +5,7 @@ description = { summary = "Advent of Code solution dependencies", license = "UNL
 dependencies = {
     "lua >= 5.4, < 5.5",
     "penlight == 1.15.0-1",
+    "binaryheap == 0.4-1",
+    "lua-linear == 1.4.0-1",
 }
 build = { type = "builtin", modules = {} }

@@ -6,7 +6,7 @@ pub fn part1(input: ProblemInput, _is_sample: bool) -> ProblemResult {
     let (seeds, maps) = parse(input);
     seeds
         .iter()
-        .map(|s| maps.iter().fold(*s, |acc, m| apply_map(acc, m)))
+        .map(|s| maps.iter().fold(*s, apply_map))
         .min()
         .unwrap()
         .into()
@@ -16,7 +16,7 @@ pub fn part2(input: ProblemInput, _is_sample: bool) -> ProblemResult {
     let (seeds, maps) = parse2(input);
     seeds
         .into_iter()
-        .flat_map(|s| maps.iter().fold(vec![s], |acc, m| apply_map2(acc, m)))
+        .flat_map(|s| maps.iter().fold(vec![s], apply_map2))
         .map(|sr| sr.first)
         .min()
         .unwrap()

@@ -2,10 +2,12 @@ local solution = require("lib.lua.solution")
 
 local runner = {}
 
----Run one DAY PART MODE case; batches and verification belong to the scripts.
+---Run one DAY PART MODE case; batches and verification belong to the scripts
+---Read input lines and print the result, falling back to a part-specific filename if needed
+---Exit with code 2 for invalid arguments or code 1 if the input cannot be read
 ---@param year integer
 ---@param solutions table<integer, AocSolution>
----@param args string[]
+---@param args string[] Arguments in DAY PART MODE order, with mode real or sample
 function runner.run(year, solutions, args)
     local day = tonumber(args[1])
     local part = tonumber(args[2])
@@ -36,7 +38,7 @@ function runner.run(year, solutions, args)
     local stem = string.format("inputs/%d/%s%02d", year, prefix, day)
     local filename = stem .. ".txt"
     local file, message, code = io.open(filename, "rb")
-    -- Only a missing file should select the part-specific fallback.
+    -- Only a missing file should select the part-specific fallback
     if not file and code == 2 then
         filename = string.format("%s_%d.txt", stem, part)
         file, message = io.open(filename, "rb")
@@ -48,7 +50,7 @@ function runner.run(year, solutions, args)
 
     local input = {}
     for line in file:lines() do
-        input[#input + 1] = line:gsub("\r$", "")
+        table.insert(input, (line:gsub("\r$", "")))
     end
     file:close()
 

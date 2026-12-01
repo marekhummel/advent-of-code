@@ -14,6 +14,7 @@ local solution = { Status = Status }
 ---@field part1 AocPart
 ---@field part2 AocPart
 
+---Validate both part functions and return a solution containing only those functions
 ---@param day AocSolution
 ---@return AocSolution
 function solution.from(day)

@@ -1,9 +1,6 @@
 {
     "name": "Advent of Code",
-    "build": {
-        "dockerfile": "Dockerfile",
-        "context": "."
-    },
+    "image": "aoc-devcontainer:latest",
     "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
     "workspaceFolder": "${localWorkspaceFolder}",
     "mounts": [
@@ -52,20 +49,28 @@
                     "editor.tabSize": 2
                 },
                 "[rust]": {
-                    "editor.rulers": [120]
+                    "editor.rulers": [
+                        120
+                    ]
                 },
                 "[python]": {
-                    "editor.rulers": [99]
+                    "editor.rulers": [
+                        99
+                    ]
                 },
                 "[cpp]": {
-                    "editor.rulers": [100]
+                    "editor.rulers": [
+                        100
+                    ]
                 },
                 "[zig]": {
                     "editor.rulers": []
                 },
                 "[elixir]": {
                     "editor.tabSize": 2,
-                    "editor.rulers": [98]
+                    "editor.rulers": [
+                        98
+                    ]
                 },
                 "[go]": {
                     "editor.insertSpaces": false,
@@ -73,12 +78,16 @@
                 },
                 "[lua]": {
                     "editor.defaultFormatter": "JohnnyMorganz.stylua",
-                    "editor.rulers": [100]
+                    "editor.rulers": [
+                        100
+                    ]
                 },
                 "[dart]": {
                     "editor.defaultFormatter": "Dart-Code.dart-code",
                     "editor.tabSize": 2,
-                    "editor.rulers": [99]
+                    "editor.rulers": [
+                        99
+                    ]
                 },
                 "dart.sdkPath": "/usr/lib/dart",
                 "dart.analysisExcludedFolders": [

@@ -107,7 +107,7 @@ RUN curl -fsSL "https://github.com/elixir-lang/elixir/archive/refs/tags/v${ELIXI
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         "lua${LUA_VERSION%.*}=${LUA_VERSION}*" "lua-check=${LUACHECK_VERSION}*" \
-        "liblua${LUA_VERSION%.*}-dev" luarocks \
+        "liblua${LUA_VERSION%.*}-dev" luarocks libopenblas-dev liblapacke-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN lua_series=${LUA_VERSION%.*} \
     && CARGO_HOME=/usr/local/cargo cargo install stylua --version "${STYLUA_VERSION}" \
