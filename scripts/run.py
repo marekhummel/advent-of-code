@@ -1,4 +1,4 @@
-"""Run solutions and compare their output with sample or accepted answers."""
+"""Build projects, then time solutions and compare their output with reference answers."""
 
 import argparse
 import os
@@ -59,7 +59,7 @@ def run_case(
             "task",
             "--silent",
             "--exit-code",
-            f"case:{language}",
+            f"exec:{language}",
             f"YEAR={year}",
             f"DAY={day:02}",
             f"PART={part}",
@@ -142,7 +142,28 @@ def main() -> int:
                 ).is_file()
             ]
         days = [day for day in days if 1 <= day <= last_day]
+        if not days:
+            continue
         prefix = f"[{language:6}] {year} " if len(projects) > 1 else ""
+        build = execute(
+            [
+                "task",
+                "--silent",
+                "--exit-code",
+                f"build:{language}",
+                f"YEAR={year}",
+                f"OPTIMIZE={args.optimize}",
+            ]
+        )
+        for output in (build.stdout, build.stderr):
+            if output:
+                print(output.rstrip(), file=sys.stderr, flush=True)
+        if build.returncode in (130, 143):
+            raise SystemExit(build.returncode)
+        if build.returncode:
+            print(f"{prefix}BUILD FAILED: exited with {build.returncode}", flush=True)
+            totals["FAILED"] += 1
+            continue
         for day in days:
             for part in parts:
                 if day == last_day and part == 2 and args.part is None:
@@ -174,5 +195,5 @@ if __name__ == "__main__":
         sys.exit(main())
     except KeyboardInterrupt:
         sys.exit(130)
-    except (ValueError, TypeError, OSError, URLError) as error:
+    except (ValueError, TypeError, OSError) as error:
         sys.exit(f"Error: {error}")

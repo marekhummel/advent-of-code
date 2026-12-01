@@ -21,12 +21,8 @@ defmodule AdventOfCode.MixProject do
     ]
   end
 
-  # mix aoc YEAR builds; mix aoc YEAR DAY PART MODE builds and runs.
-  defp aoc([_year | args]) do
-    if args == [] do
-      Mix.Task.run("compile")
-    else
-      Mix.Task.run("run", ["--no-start", "-e", "Main.main(System.argv())", "--" | args])
-    end
+  # mix aoc YEAR compiles the selected year
+  defp aoc([_year]) do
+    Mix.Task.run("compile")
   end
 end

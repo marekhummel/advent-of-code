@@ -8,7 +8,6 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 NO_SAMPLE = "<No Sample Defined>"
@@ -142,5 +141,5 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (ValueError, TypeError, OSError, URLError) as error:
+    except (ValueError, TypeError, OSError) as error:
         sys.exit(f"Error: {error}")

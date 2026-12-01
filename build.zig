@@ -50,11 +50,4 @@ fn add_binary(b: *std.Build, comptime year: []const u8) void {
     const unittest_artifact = b.addRunArtifact(unit_tests);
     const test_step = b.step(year ++ "_test", "Run unit tests for " ++ year);
     test_step.dependOn(&unittest_artifact.step);
-
-    // Build and run the selected year, forwarding day, part and mode.
-    const run_exe = b.addRunArtifact(exe);
-    run_exe.stdio = .inherit;
-    run_exe.addPassthruArgs();
-    const run_step = b.step(year ++ "_run", "Run " ++ year);
-    run_step.dependOn(&run_exe.step);
 }

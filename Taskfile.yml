@@ -24,6 +24,7 @@ vars:
     - &mode {name: MODE, enum: [real, sample]}
     - &optional_mode {<<: *mode, enum: [real, sample, both]}
     - &optimize {name: OPTIMIZE, enum: [debug, fast]}
+    - &execution {vars: [*year, *day, *part, *mode, *optimize]}
 
 env:
   PUB_CACHE: '{{.ROOT_DIR}}/build/dart/pub-cache'
@@ -32,7 +33,6 @@ env:
   GOCACHE: '{{.ROOT_DIR}}/build/golang/cache'
   GOTOOLCHAIN: local
   GOPROXY: 'off'
-  MIX_DEPS_PATH: '{{.ROOT_DIR}}/build/elixir/deps'
   ZIG_LOCAL_CACHE_DIR: '{{.ROOT_DIR}}/build/zig/cache'
   ZIG_GLOBAL_CACHE_DIR: '{{.ROOT_DIR}}/build/zig/global'
 
@@ -43,42 +43,31 @@ tasks:
   # Common
   'run:*':
     desc: Run and verify a language (e.g. run:rust; YEAR, optional DAY, PART, MODE=both, OPTIMIZE=fast)
-    vars: {LANGUAGE: '{{index .MATCH 0}}'}
+    vars: {LANGUAGE: '{{index .MATCH 0}}', VERIFY: 'false'}
     requires:
       vars: [*year, *optional_day, *optional_part, *optional_mode, *optimize]
     preconditions:
       - sh: test -f src/{{.YEAR}}/{{.LANGUAGE}}/main.*
         msg: 'Missing entry point for {{.LANGUAGE}}/{{.YEAR}}'
-    cmds:
-      - >-
-        python3 scripts/run.py --lang {{.LANGUAGE}} --year {{.YEAR}}
-        {{if .DAY}}--day {{.DAY}}{{end}}
-        {{if .PART}}--part {{.PART}}{{end}}
-        --mode {{.MODE}} --optimize {{.OPTIMIZE}}
-  'case:*':
-    vars: {LANGUAGE: '{{index .MATCH 0}}'}
-    requires:
-      vars: [*year, *day, *part, *mode, *optimize]
-    cmds:
-      - task: 'exec:{{.LANGUAGE}}'
-  verify: &verify
-    desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
-    vars: {LANGUAGE: ''}
-    requires:
-      vars: [*optional_year, *optional_day, *optional_part, *optional_mode]
-    cmds:
+    cmds: &run_command
       - >-
         python3 scripts/run.py
         {{if .LANGUAGE}}--lang {{.LANGUAGE | shellQuote}}{{end}}
         {{if .YEAR}}--year {{.YEAR}}{{end}}
         {{if .DAY}}--day {{.DAY}}{{end}}
         {{if .PART}}--part {{.PART}}{{end}}
-        --mode {{.MODE}} --optimize fast
-        {{if not .CLI_VERBOSE}}--failures-only{{end}}
+        --mode {{.MODE}} --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
+        {{if and (eq .VERIFY "true") (not .CLI_VERBOSE)}}--failures-only{{end}}
+  verify: &verify
+    desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
+    vars: {LANGUAGE: '', VERIFY: 'true'}
+    requires:
+      vars: [*optional_year, *optional_day, *optional_part, *optional_mode]
+    cmds: *run_command
   'verify:*':
     <<: *verify
     desc: Verify a language (e.g. verify:python; optional YEAR, DAY, PART, MODE; --verbose shows all results)
-    vars: {LANGUAGE: '{{index .MATCH 0}}'}
+    vars: {LANGUAGE: '{{index .MATCH 0}}', VERIFY: 'true'}
   solutions:
     desc: Show reference answers (YEAR, DAY; optional PART, MODE=both)
     requires:
@@ -119,8 +108,8 @@ tasks:
     requires: {vars: [*year, *optimize]}
     cmds: ['cargo build {{if .CLI_SILENT}}--quiet {{end}}--locked {{if ne .OPTIMIZE "debug"}}--release {{end}}--bin main{{.YEAR}}']
   exec:rust:
-    internal: true
-    cmds: ['cargo run --quiet --locked {{if ne .OPTIMIZE "debug"}}--release {{end}}--bin main{{.YEAR}} -- {{.DAY}} {{.PART}} {{.MODE}}']
+    requires: *execution
+    cmds: ['build/rust/{{if eq .OPTIMIZE "debug"}}debug{{else}}release{{end}}/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
   check:rust:
     desc: Format and check Rust (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -134,9 +123,8 @@ tasks:
     set: [pipefail]
     cmds: ['sudo python3.15 -m pip install {{if .CLI_SILENT}}--quiet {{end}}--break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"']
   exec:python:
-    internal: true
+    requires: *execution
     cmds:
-      - task: build:python
       - python3.15 src/{{.YEAR}}/python/main.py {{.DAY}} {{.PART}} {{.MODE}}
   check:python:
     desc: Format, lint and type-check Python (optional YEAR)
@@ -157,8 +145,8 @@ tasks:
     requires: {vars: [*year, *optimize]}
     cmds: ['go build {{if eq .OPTIMIZE "debug"}}-gcflags="all=-N -l" {{end}}-o build/golang/bin/main{{.YEAR}} ./src/{{.YEAR}}/golang']
   exec:golang:
-    internal: true
-    cmds: ['go run {{if eq .OPTIMIZE "debug"}}-gcflags="all=-N -l" {{end}}./src/{{.YEAR}}/golang {{.DAY}} {{.PART}} {{.MODE}}']
+    requires: *execution
+    cmds: ['build/golang/bin/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
   check:golang:
     desc: Format, lint and test Go (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -175,10 +163,10 @@ tasks:
     desc: Build Zig (YEAR, optional OPTIMIZE=fast)
     requires: {vars: [*year, *optimize]}
     cmds:
-      - 'zig build {{if .CLI_SILENT}}--color off {{end}}--pkg-dir build/zig/packages --cache-dir build/zig/cache --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_main'
+      - 'zig build {{if .CLI_SILENT}}--color off {{end}}--pkg-dir build/zig/packages --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_main'
   exec:zig:
-    internal: true
-    cmds: ['zig build {{if .CLI_SILENT}}--color off {{end}}--pkg-dir build/zig/packages --cache-dir build/zig/cache --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_run -- {{.DAY}} {{.PART}} {{.MODE}}']
+    requires: *execution
+    cmds: ['build/zig/out/bin/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
   check:zig:
     desc: Format Zig (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -190,8 +178,11 @@ tasks:
     requires: {vars: [*year]}
     cmds: ['MIX_ENV=prod {{if .CLI_SILENT}}MIX_QUIET=1 {{end}}mix aoc {{.YEAR}}']
   exec:elixir:
-    internal: true
-    cmds: ["MIX_ENV=prod MIX_QUIET=1 mix aoc {{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}"]
+    requires: *execution
+    cmds:
+      - >-
+        elixir -pa 'build/elixir/{{.YEAR}}/prod/lib/*/ebin'
+        -e 'Main.main(System.argv())' -- {{.DAY}} {{.PART}} {{.MODE}}
   check:elixir:
     desc: Format and analyse the Elixir project
     cmds:
@@ -219,9 +210,8 @@ tasks:
         src/{{.YEAR}}/cpp/main.cpp src/lib/cpp/runner.cpp
         -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main
   exec:cpp:
-    internal: true
+    requires: *execution
     cmds:
-      - task: build:cpp
       - build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main {{.DAY}} {{.PART}} {{.MODE}}
   check:cpp:
     desc: Format and check C++ (optional YEAR)
@@ -238,9 +228,8 @@ tasks:
         sudo luarocks --lua-version=5.4 make --only-deps rockspec
         {{if .CLI_SILENT}}> /dev/null{{else}}>&2{{end}}
   exec:lua:
-    internal: true
+    requires: *execution
     cmds:
-      - task: build:lua
       - lua5.4 src/{{.YEAR}}/lua/main.lua {{.DAY}} {{.PART}} {{.MODE}}
   check:lua:
     desc: Format/lint Lua (optional YEAR) and type-check the Lua workspace
@@ -281,9 +270,8 @@ tasks:
           exit 1
         fi
   exec:dart:
-    internal: true
+    requires: *execution
     cmds:
-      - task: build:dart
       - '{{if eq .OPTIMIZE "debug"}}dart {{end}}build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{if eq .OPTIMIZE "debug"}}.dill{{end}} {{.DAY}} {{.PART}} {{.MODE}}'
   check:dart:
     desc: Format and analyse Dart (optional YEAR)
@@ -291,4 +279,4 @@ tasks:
     cmds:
       - dart format src/{{.YEAR | default "[0-9]*"}}/dart src/lib/dart
       - dart analyze --fatal-infos src/{{if .YEAR}}{{.YEAR}}/dart{{end}}
-      - dart analyze --fatal-infos src/lib/dart
+      - '{{if .YEAR}}dart analyze --fatal-infos src/lib/dart{{end}}'
