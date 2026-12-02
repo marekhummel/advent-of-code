@@ -85,7 +85,7 @@ tasks:
 
   # Prep
   'newday:*':
-    desc: Create and register a language's day (e.g. newday:rust; YEAR, DAY)
+    desc: Create and register a day with sample files and input (e.g. newday:rust; YEAR, DAY)
     vars: {LANGUAGE: '{{index .MATCH 0}}'}
     requires:
       vars: [*year, *day]

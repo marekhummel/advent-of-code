@@ -83,7 +83,11 @@ and its Dev Containers extension.
 | --- | --- |
 | `task build:<language>` | Build a year; for Python and Lua, install project dependencies |
 | `task check:<language>` | Format, lint and check source code |
-| `task newday:<language>` | Create a day from its template and register it |
+| `task newday:<language>` | Create and register a day, prepare samples and download its input |
+
+New days get an empty `sampleDD.txt` and `null` answers in `sample_solutions.json`.
+`null` skips sample execution and reports `<No Sample Defined>`; replace it with the answer when adding a sample.
+Input downloads use `scripts/aoc_cookie.txt`; existing inputs and sample answers are preserved.
 
 Languages are named `rust`, `python`, `golang`, `zig`, `elixir`, `cpp`, `lua` and `dart` in task names.
 

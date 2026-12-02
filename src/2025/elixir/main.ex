@@ -11,7 +11,6 @@ defmodule Main do
 
   def create_runner do
     solutions = %{
-      # aoc:solutions
       1 => Solution.from(Day01),
       2 => Solution.from(Day02),
       3 => Solution.from(Day03),
@@ -23,7 +22,8 @@ defmodule Main do
       9 => Solution.from(Day09),
       10 => Solution.from(Day10),
       11 => Solution.from(Day11),
-      12 => Solution.from(Day12)
+      12 => Solution.from(Day12),
+      # aoc:solutions
     }
 
     AocLib.Runner.new(2025, solutions)

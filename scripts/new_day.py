@@ -1,5 +1,7 @@
-"""Copy a day template and insert registrations after explicit comment markers."""
+"""Create and register a day, prepare sample files and download its input."""
 
+import json
+import subprocess
 from pathlib import Path
 
 LANGUAGES = {
@@ -23,7 +25,7 @@ def insert(text: str, marker: str, entry: str) -> str:
         raise ValueError(f"Already registered: {entry}")
     line = matches[0]
     indent = line[: line.index(marker)]
-    return text.replace(line, f"{line.rstrip()}\n{indent}{entry}\n", 1)
+    return text.replace(line, f"{indent}{entry}\n{line}", 1)
 
 
 def create_day(root: Path, lang: str, year: int, day: int) -> None:
@@ -60,7 +62,11 @@ def create_day(root: Path, lang: str, year: int, day: int) -> None:
             ),
         ],
         "cpp": [
-            ("main.cpp", "// aoc:imports", f'#include "solutions/{name}.hpp"'),
+            (
+                "main.cpp",
+                "// aoc:imports",
+                f'#include "solutions/{name}.hpp" // IWYU pragma: keep',
+            ),
             (
                 "main.cpp",
                 "// aoc:solutions",
@@ -116,13 +122,40 @@ def create_day(root: Path, lang: str, year: int, day: int) -> None:
         text = changes[path] if path in changes else path.read_text()
         changes[path] = insert(text, marker, entry)
 
+    inputs = root / "inputs" / str(year)
+    answers_path = inputs / "sample_solutions.json"
+    answers = json.loads(answers_path.read_text()) if answers_path.exists() else {}
+    if not isinstance(answers, dict):
+        raise TypeError(f"Expected an object in {answers_path}")
+    parts = answers.setdefault(f"{day:02}", {})
+    if not isinstance(parts, dict):
+        raise TypeError(f"Expected a part/answer object for day {day:02} in {answers_path}")
+    for part in ("1", "2"):
+        parts.setdefault(part, None)
+
     # Validate every registration before creating or changing any files.
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("x") as output:
         output.write(content)
     for path, text in changes.items():
         path.write_text(text)
+    inputs.mkdir(parents=True, exist_ok=True)
+    sample = inputs / f"sample{day:02}.txt"
+    if not sample.exists():
+        sample.touch()
+    answers_path.write_text(json.dumps(answers, indent=2) + "\n")
     print(f"Created and registered {lang}/{year} day {day:02}")
+    if not (inputs / f"input{day:02}.txt").exists():
+        try:
+            subprocess.run(
+                ["bash", str(root / "scripts/download_inputs.sh"), str(year), str(day)],
+                check=True,
+            )
+        except subprocess.CalledProcessError as error:
+            raise ValueError(
+                "Day created, but input download failed; "
+                f"retry with task input YEAR={year} DAY={day}"
+            ) from error
 
 
 if __name__ == "__main__":
@@ -131,5 +164,5 @@ if __name__ == "__main__":
     try:
         lang, year, day = sys.argv[1:]
         create_day(Path(__file__).resolve().parents[1], lang, int(year), int(day))
-    except (ValueError, OSError) as error:
+    except (ValueError, TypeError, OSError) as error:
         sys.exit(f"Error: {error}")
