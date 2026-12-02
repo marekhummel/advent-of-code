@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <iosfwd>
+#include <ranges>
 #include <string>
 #include <unordered_map>
 #include <variant>
@@ -10,6 +11,11 @@
 namespace aoc {
 
 using Input = std::vector<std::string>;
+
+inline std::string single(const Input &input) {
+    return input | std::views::join | std::ranges::to<std::string>();
+}
+
 enum class Status {
     NoSample,
     NoPartTwo,

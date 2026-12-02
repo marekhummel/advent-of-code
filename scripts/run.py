@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.error import URLError
 
-from answers import get_answer  # type: ignore
+from answers import NO_SAMPLE, get_answer  # type: ignore
 
 ENTRY_POINTS = {
     "rust": "main.rs",
@@ -53,6 +53,13 @@ def execute(command: list[str]) -> subprocess.CompletedProcess[str]:
 def run_case(
     language: str, year: int, day: int, part: int, mode: str, optimize: str
 ) -> tuple[str, str, float]:
+    if mode == "sample":
+        try:
+            if get_answer(year, day, part, mode) == NO_SAMPLE:
+                return "PASS", NO_SAMPLE, 0.0
+        except (ValueError, TypeError, OSError):
+            # Report reference errors below, alongside the solver's output.
+            pass
     start = time.perf_counter()
     result = execute(
         [
@@ -87,11 +94,11 @@ def run_case(
             status, detail = "FAILED", f"cannot read reference: {error}; got: {actual!r}"
         else:
             if expected is None:
-                status, detail = "UNKNOWN", f"{actual}; no reference answer (not solved)"
+                status, detail = "UNKNOWN", f"{actual} (no solution submitted yet)"
             elif actual == expected:
                 status, detail = "PASS", actual
             else:
-                status, detail = "FAILED", f"expected: {expected!r}, got: {actual!r}"
+                status, detail = "FAILED", f'{actual} (expected was "{expected}")'
     if result.stderr:
         detail += f"\n{result.stderr.rstrip()}"
     return status, detail, elapsed
