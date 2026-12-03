@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.error import URLError
 
-from answers import NO_SAMPLE, get_answer  # type: ignore
+from answers import get_answer  # type: ignore
 
 ENTRY_POINTS = {
     "rust": "main.rs",
@@ -54,12 +54,12 @@ def run_case(
     language: str, year: int, day: int, part: int, mode: str, optimize: str
 ) -> tuple[str, str, float]:
     if mode == "sample":
-        try:
-            if get_answer(year, day, part, mode) == NO_SAMPLE:
-                return "PASS", NO_SAMPLE, 0.0
-        except (ValueError, TypeError, OSError):
-            # Report reference errors below, alongside the solver's output.
-            pass
+        directory = Path("inputs") / str(year)
+        if not any(
+            (directory / name).exists()
+            for name in (f"sample{day:02}.txt", f"sample{day:02}_{part}.txt")
+        ):
+            return "PASS", "<No Sample Defined>", 0.0
     start = time.perf_counter()
     result = execute(
         [
@@ -85,6 +85,8 @@ def run_case(
         return "FAILED", detail + (f"\n{result.stderr.rstrip()}" if result.stderr else ""), elapsed
     if actual == "<Unsolved>":
         status, detail = "UNSOLVED", actual
+    elif actual == "<No Sample Defined>":
+        status, detail = "PASS", actual
     else:
         try:
             expected = get_answer(year, day, part, mode)
@@ -94,7 +96,8 @@ def run_case(
             status, detail = "FAILED", f"cannot read reference: {error}; got: {actual!r}"
         else:
             if expected is None:
-                status, detail = "UNKNOWN", f"{actual} (no solution submitted yet)"
+                reason = "no sample defined" if mode == "sample" else "no solution submitted yet"
+                status, detail = "UNKNOWN", f"{actual} ({reason})"
             elif actual == expected:
                 status, detail = "PASS", actual
             else:

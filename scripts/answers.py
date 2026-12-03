@@ -10,8 +10,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-NO_SAMPLE = "<No Sample Defined>"
-
 
 class PuzzlePage(HTMLParser):
     """Extract accepted answers from the authenticated puzzle page."""
@@ -66,7 +64,7 @@ def sample_answer(year: int, day: int, part: int) -> str | None:
     answer = parts.get(str(part))
     if answer is not None and not isinstance(answer, str):
         raise TypeError(f"Expected a string or null for day {day:02} part {part} in {path}")
-    return NO_SAMPLE if answer is None else answer
+    return answer
 
 
 def remote_answer(year: int, day: int, part: int) -> str | None:

@@ -224,9 +224,18 @@ tasks:
   build:lua:
     desc: Install Lua dependencies
     cmds:
-      - >-
-        sudo luarocks --lua-version=5.4 make --only-deps rockspec
-        {{if .CLI_SILENT}}> /dev/null{{else}}>&2{{end}}
+      - |
+        {{if .CLI_SILENT}}
+        if output=$(sudo luarocks --lua-version=5.4 make --only-deps rockspec 2>&1); then
+          :
+        else
+          code=$?
+          printf '%s\n' "$output" >&2
+          exit "$code"
+        fi
+        {{else}}
+        sudo luarocks --lua-version=5.4 make --only-deps rockspec >&2
+        {{end}}
   exec:lua:
     requires: *execution
     cmds:

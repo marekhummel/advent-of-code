@@ -86,7 +86,8 @@ and its Dev Containers extension.
 | `task newday:<language>` | Create and register a day, prepare samples and download its input |
 
 New days get an empty `sampleDD.txt` and `null` answers in `sample_solutions.json`.
-`null` skips sample execution and reports `<No Sample Defined>`; replace it with the answer when adding a sample.
+`null` means the expected sample answer is unknown; the solver still runs and prints its result.
+Missing sample input reports `<No Sample Defined>` without running the solver.
 Input downloads use `scripts/aoc_cookie.txt`; existing inputs and sample answers are preserved.
 
 Languages are named `rust`, `python`, `golang`, `zig`, `elixir`, `cpp`, `lua` and `dart` in task names.
