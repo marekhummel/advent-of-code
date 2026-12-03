@@ -16,6 +16,10 @@ inline std::string single(const Input &input) {
     return input | std::views::join | std::ranges::to<std::string>();
 }
 
+inline std::vector<std::vector<char>> grid(const Input &input) {
+    return input | std::ranges::to<std::vector<std::vector<char>>>();
+}
+
 enum class Status {
     NoSample,
     NoPartTwo,
