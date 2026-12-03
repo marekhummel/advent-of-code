@@ -1,6 +1,6 @@
 [tool.ruff]
 cache-dir = "build/python/ruff"
-extend-exclude = ["test/", "scripts/", "build/"]
+extend-exclude = ["test/", "scripts/templates/", "build/"]
 line-length = 99
 
 [tool.ruff.lint]

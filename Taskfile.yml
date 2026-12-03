@@ -5,7 +5,7 @@ vars:
   DAY: '{{.DAY | default ""}}'
   PART: '{{.PART | default ""}}'
   MODE: '{{.MODE | default "both"}}'
-  OPTIMIZE: '{{.OPTIMIZE | default "fast"}}'
+  OPTIMIZE: '{{.OPTIMIZE | default "debug"}}'
   YEARS:
     sh: find src -mindepth 1 -maxdepth 1 -type d -name '[0-9][0-9][0-9][0-9]' -printf '%f\n' | sort
   # Accept both DAY=1 and DAY=01; Advent of Code has 12 days from 2025 onwards.
@@ -24,7 +24,11 @@ vars:
     - &mode {name: MODE, enum: [real, sample]}
     - &optional_mode {<<: *mode, enum: [real, sample, both]}
     - &optimize {name: OPTIMIZE, enum: [debug, fast]}
-    - &execution {vars: [*year, *day, *part, *mode, *optimize]}
+    - &command {vars: [*year, *optimize]}
+
+  # Command-only tasks have no description, keeping them out of task --list.
+  PRINT_COMMAND: &print_command
+    - printf '%s\n' {{.COMMAND | default "" | shellQuote}}
 
 env:
   PUB_CACHE: '{{.ROOT_DIR}}/build/dart/pub-cache'
@@ -42,7 +46,7 @@ tasks:
 
   # Common
   'run:*':
-    desc: Run and verify a language (e.g. run:rust; YEAR, optional DAY, PART, MODE=both, OPTIMIZE=fast)
+    desc: Run and verify a language (YEAR; optional DAY, PART, MODE=both, OPTIMIZE=debug; --silent hides build output)
     vars: {LANGUAGE: '{{index .MATCH 0}}', VERIFY: 'false'}
     requires:
       vars: [*year, *optional_day, *optional_part, *optional_mode, *optimize]
@@ -57,12 +61,13 @@ tasks:
         {{if .DAY}}--day {{.DAY}}{{end}}
         {{if .PART}}--part {{.PART}}{{end}}
         --mode {{.MODE}} --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
+        {{if and (not .CLI_SILENT) (or (ne .VERIFY "true") .CLI_VERBOSE)}}--verbose{{end}}
         {{if and (eq .VERIFY "true") (not .CLI_VERBOSE)}}--hide-passed{{end}}
   verify: &verify
     desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
     vars: {LANGUAGE: '', VERIFY: 'true'}
     requires:
-      vars: [*optional_year, *optional_day, *optional_part, *optional_mode]
+      vars: [*optional_year, *optional_day, *optional_part, *optional_mode, *optimize]
     cmds: *run_command
   'verify:*':
     <<: *verify
@@ -104,12 +109,15 @@ tasks:
 
   # Rust
   build:rust:
-    desc: Build Rust (YEAR, optional OPTIMIZE=fast)
+    desc: Build Rust (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
     cmds: ['cargo build {{if .CLI_SILENT}}--quiet {{end}}--locked {{if ne .OPTIMIZE "debug"}}--release {{end}}--bin main{{.YEAR}}']
-  exec:rust:
-    requires: *execution
-    cmds: ['build/rust/{{if eq .OPTIMIZE "debug"}}debug{{else}}release{{end}}/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
+  command:rust:
+    requires: *command
+    vars:
+      PROFILE: '{{if eq .OPTIMIZE "debug"}}debug{{else}}release{{end}}'
+      COMMAND: 'build/rust/{{.PROFILE}}/main{{.YEAR}} "$@"'
+    cmds: *print_command
   check:rust:
     desc: Format and check Rust (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -122,10 +130,11 @@ tasks:
     desc: Install Python dependencies
     set: [pipefail]
     cmds: ['sudo python3.15 -m pip install {{if .CLI_SILENT}}--quiet {{end}}--break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"']
-  exec:python:
-    requires: *execution
-    cmds:
-      - python3.15 src/{{.YEAR}}/python/main.py {{.DAY}} {{.PART}} {{.MODE}}
+  command:python:
+    requires: *command
+    vars:
+      COMMAND: 'python3.15 src/{{.YEAR}}/python/main.py "$@"'
+    cmds: *print_command
   check:python:
     desc: Format, lint and type-check Python (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -141,12 +150,14 @@ tasks:
 
   # Go
   build:golang:
-    desc: Build Go (YEAR, optional OPTIMIZE=fast)
+    desc: Build Go (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
     cmds: ['go build {{if eq .OPTIMIZE "debug"}}-gcflags="all=-N -l" {{end}}-o build/golang/bin/main{{.YEAR}} ./src/{{.YEAR}}/golang']
-  exec:golang:
-    requires: *execution
-    cmds: ['build/golang/bin/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
+  command:golang:
+    requires: *command
+    vars:
+      COMMAND: 'build/golang/bin/main{{.YEAR}} "$@"'
+    cmds: *print_command
   check:golang:
     desc: Format, lint and test Go (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -160,13 +171,15 @@ tasks:
 
   # Zig
   build:zig:
-    desc: Build Zig (YEAR, optional OPTIMIZE=fast)
+    desc: Build Zig (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
     cmds:
       - 'zig build {{if .CLI_SILENT}}--color off {{end}}--pkg-dir build/zig/packages --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_main'
-  exec:zig:
-    requires: *execution
-    cmds: ['build/zig/out/bin/main{{.YEAR}} {{.DAY}} {{.PART}} {{.MODE}}']
+  command:zig:
+    requires: *command
+    vars:
+      COMMAND: 'build/zig/out/bin/main{{.YEAR}} "$@"'
+    cmds: *print_command
   check:zig:
     desc: Format Zig (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -177,12 +190,11 @@ tasks:
     desc: Build Elixir (YEAR)
     requires: {vars: [*year]}
     cmds: ['MIX_ENV=prod {{if .CLI_SILENT}}MIX_QUIET=1 {{end}}mix aoc {{.YEAR}}']
-  exec:elixir:
-    requires: *execution
-    cmds:
-      - >-
-        elixir -pa 'build/elixir/{{.YEAR}}/prod/lib/*/ebin'
-        -e 'Main.main(System.argv())' -- {{.DAY}} {{.PART}} {{.MODE}}
+  command:elixir:
+    requires: *command
+    vars:
+      COMMAND: "elixir -pa 'build/elixir/{{.YEAR}}/prod/lib/*/ebin' -e 'Main.main(System.argv())' -- \"$@\""
+    cmds: *print_command
   check:elixir:
     desc: Format and analyse the Elixir project
     cmds:
@@ -193,26 +205,23 @@ tasks:
 
   # C++
   build:cpp:
-    desc: Build C++ (YEAR, optional OPTIMIZE=fast)
+    desc: Build C++ (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
     label: 'build:cpp:{{.YEAR}}:{{.OPTIMIZE}}'
-    method: timestamp
-    sources:
-      - src/{{.YEAR}}/cpp/**/*
-      - src/lib/cpp/**/*
-      - Taskfile.yml
-    generates: ['build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main']
     cmds:
       - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
       - >-
         clang++ -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -Wall -Wextra -Wpedantic -Werror
-        {{if eq .OPTIMIZE "debug"}}-O0 -g{{else}}-O3 -DNDEBUG{{end}}
+        -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_{{if eq .OPTIMIZE "debug"}}DEBUG{{else}}FAST{{end}}
+        {{if eq .OPTIMIZE "debug"}}-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer{{else}}-O2 -DNDEBUG{{end}}
         src/{{.YEAR}}/cpp/main.cpp src/lib/cpp/runner.cpp
         -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main
-  exec:cpp:
-    requires: *execution
-    cmds:
-      - build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main {{.DAY}} {{.PART}} {{.MODE}}
+  command:cpp:
+    requires: *command
+    vars:
+      DEBUG_ENV: '{{if eq .OPTIMIZE "debug"}}ASAN_OPTIONS=handle_abort=1 UBSAN_OPTIONS=print_stacktrace=1 {{end}}'
+      COMMAND: '{{.DEBUG_ENV}}build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main "$@"'
+    cmds: *print_command
   check:cpp:
     desc: Format and check C++ (optional YEAR)
     requires: {vars: [*optional_year]}
@@ -236,10 +245,11 @@ tasks:
         {{else}}
         sudo luarocks --lua-version=5.4 make --only-deps rockspec >&2
         {{end}}
-  exec:lua:
-    requires: *execution
-    cmds:
-      - lua5.4 src/{{.YEAR}}/lua/main.lua {{.DAY}} {{.PART}} {{.MODE}}
+  command:lua:
+    requires: *command
+    vars:
+      COMMAND: 'lua5.4 src/{{.YEAR}}/lua/main.lua "$@"'
+    cmds: *print_command
   check:lua:
     desc: Format/lint Lua (optional YEAR) and type-check the Lua workspace
     requires: {vars: [*optional_year]}
@@ -253,19 +263,9 @@ tasks:
 
   # Dart
   build:dart:
-    desc: Build Dart (YEAR, optional OPTIMIZE=fast)
+    desc: Build Dart (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
     label: 'build:dart:{{.YEAR}}:{{.OPTIMIZE}}'
-    method: timestamp
-    sources:
-      - src/{{.YEAR}}/dart/**/*.dart
-      - src/lib/dart/**/*.dart
-      - pubspec.yaml
-      - pubspec.lock
-      - Taskfile.yml
-    generates:
-      - .dart_tool/package_config.json
-      - 'build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{if eq .OPTIMIZE "debug"}}.dill{{end}}'
     cmds:
       - 'dart pub get {{if .CLI_SILENT}}> /dev/null{{else}}>&2{{end}}'
       - mkdir -p build/dart/{{.YEAR}}/{{.OPTIMIZE}}
@@ -278,10 +278,13 @@ tasks:
           printf '%s\n' "$output" >&2
           exit 1
         fi
-  exec:dart:
-    requires: *execution
-    cmds:
-      - '{{if eq .OPTIMIZE "debug"}}dart {{end}}build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{if eq .OPTIMIZE "debug"}}.dill{{end}} {{.DAY}} {{.PART}} {{.MODE}}'
+  command:dart:
+    requires: *command
+    vars:
+      DEBUG: 'dart build/dart/{{.YEAR}}/debug/main.dill "$@"'
+      FAST: 'build/dart/{{.YEAR}}/fast/main "$@"'
+      COMMAND: '{{if eq .OPTIMIZE "debug"}}{{.DEBUG}}{{else}}{{.FAST}}{{end}}'
+    cmds: *print_command
   check:dart:
     desc: Format and analyse Dart (optional YEAR)
     requires: {vars: [*optional_year]}

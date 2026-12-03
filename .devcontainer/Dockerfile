@@ -81,9 +81,9 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
         > /etc/apt/sources.list.d/llvm.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-        clang-${LLVM_VERSION} libc++-${LLVM_VERSION}-dev libc++abi-${LLVM_VERSION}-dev \
-        clangd-${LLVM_VERSION} clang-format-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} lldb-${LLVM_VERSION} \
-    && for tool in clang clang++ clangd clang-format clang-tidy lldb; do \
+        clang-${LLVM_VERSION} libclang-rt-${LLVM_VERSION}-dev libc++-${LLVM_VERSION}-dev libc++abi-${LLVM_VERSION}-dev \
+        clangd-${LLVM_VERSION} clang-format-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} lldb-${LLVM_VERSION} llvm-${LLVM_VERSION} \
+    && for tool in clang clang++ clangd clang-format clang-tidy lldb llvm-symbolizer; do \
         ln -s "/usr/bin/${tool}-${LLVM_VERSION}" "/usr/local/bin/${tool}"; \
        done \
     && rm -rf /var/lib/apt/lists/*

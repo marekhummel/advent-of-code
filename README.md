@@ -60,11 +60,16 @@ verification and inputs. Use `task --list` to list available tasks.
 | `task cookie` | Import a Firefox session; run on the host |
 
 Arguments select the year, day, part and input mode. `OPTIMIZE` selects a
-release (`fast`) or debug build. Verification always uses release builds and accepts
+release (`fast`) or debug build. Runs default to debug builds with verbose build output;
+use `OPTIMIZE=fast` for release builds or `--silent` to hide routine build output.
+Timings include program startup and execution, excluding Task overhead, building and answer verification.
+Task builds and supplies the execution command once per year/language; the script reuses it for every case.
+Verification always uses release builds and accepts
 `YEAR`, `DAY`, `PART` and `MODE` filters; `--verbose` shows every case.
 Both tasks compare sample answers with `inputs/YEAR/sample_solutions.json` and real
 answers with accepted answers from Advent of Code. Unfinished solutions and missing
 references are counted separately without failing; mismatches and execution errors fail.
+`FAILED` means a wrong answer; `ERROR` means a build, execution or reference-reading error.
 `--silent` hides command echoes and routine build output; errors and run results remain visible.
 `solutions` requires `YEAR` and `DAY`, with optional `PART` and `MODE=sample|real|both`.
 
@@ -87,7 +92,7 @@ and its Dev Containers extension.
 
 New days get an empty `sampleDD.txt` and `null` answers in `sample_solutions.json`.
 `null` means the expected sample answer is unknown; the solver still runs and prints its result.
-Missing sample input reports `<No Sample Defined>` without running the solver.
+Missing input files, including samples, are reported as execution errors by the language runner.
 Input downloads use `scripts/aoc_cookie.txt`; existing inputs and sample answers are preserved.
 
 Languages are named `rust`, `python`, `golang`, `zig`, `elixir`, `cpp`, `lua` and `dart` in task names.
@@ -143,8 +148,9 @@ Unexpected search failures are execution errors. Verification counts `UNSOLVED`
 separately without failing. Passing cases are hidden; unsolved cases, missing references
 and failures are listed. `--verbose` shows all cases.
 Rust converts integer and text answers with `.into()`.
-`NoSample` (problem statement has no sample) and `NoPartTwo` (typical for day 25)
-are also successful informational outcomes. Every registered day must provide both
+Explicit `NoSample` and `NoPartTwo` results count as `PASS`.
+Part two is attempted on every day; its result determines the outcome.
+Every registered day must provide both
 part functions. New-day templates explicitly return `Unsolved`; no default
 functions are supplied. Runners load input and call the selected function directly.
 Lua days return plain function tables, validated by `Solution.from(day)` in the year
