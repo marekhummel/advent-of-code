@@ -17,7 +17,7 @@ ARG LUA_VERSION=5.4.8
 ARG LUACHECK_VERSION=1.2.0
 ARG STYLUA_VERSION=2.6.0
 ARG LUALS_VERSION=3.19.2
-ARG DART_VERSION=3.14.0
+ARG DART_VERSION=3.14
 ARG PYTHON_VERSION=3.15.2
 ARG RUFF_VERSION=0.17.3
 ARG MYPY_VERSION=2.4.1
@@ -124,7 +124,7 @@ RUN curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub \
     && echo "deb [signed-by=/usr/share/keyrings/dart.asc arch=amd64] https://storage.googleapis.com/download.dartlang.org/linux/debian stable main" \
         > /etc/apt/sources.list.d/dart.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends "dart=${DART_VERSION}*" \
+    && apt-get install -y --no-install-recommends "dart=${DART_VERSION}.*" \
     && sudo -H -u ubuntu dart --disable-analytics \
     && rm -rf /var/lib/apt/lists/*
 

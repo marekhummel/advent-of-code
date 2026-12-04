@@ -151,14 +151,14 @@ def main() -> int:
     totals: Counter[str] = Counter()
     modes = ("sample", "real") if args.mode == "both" else (args.mode,)
     parts = (args.part,) if args.part is not None else (1, 2)
-    for year, language, project in projects:
+    for year, language, project_path in projects:
         # Get available days
         last_day = _last_day(year)
         days = [args.day] if args.day is not None else list(range(1, last_day + 1))
         days = [
             day
             for day in days
-            if 1 <= day <= last_day and _solution_file(project, language, day).is_file()
+            if 1 <= day <= last_day and _solution_file(project_path, language, day).is_file()
         ]
         if not days:
             continue
@@ -205,6 +205,7 @@ def main() -> int:
         command = launch.stdout.strip()
 
         # Run all days
+        print(f">>> RUNNING {year} in {language}", flush=True)
         for day in days:
             for part in parts:
                 for mode in modes:

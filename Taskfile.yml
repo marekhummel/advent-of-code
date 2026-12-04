@@ -56,18 +56,18 @@ tasks:
     cmds: &run_command
       - >-
         python3 scripts/run.py
-        {{if .LANGUAGE}}--lang {{.LANGUAGE | shellQuote}}{{end}}
-        {{if .YEAR}}--year {{.YEAR}}{{end}}
-        {{if .DAY}}--day {{.DAY}}{{end}}
-        {{if .PART}}--part {{.PART}}{{end}}
+        {{- if .LANGUAGE}} --lang {{.LANGUAGE | shellQuote}}{{end}}
+        {{- if .YEAR}} --year {{.YEAR}}{{end}}
+        {{- if .DAY}} --day {{.DAY}}{{end}}
+        {{- if .PART}} --part {{.PART}}{{end}}
         --mode {{.MODE}} --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
-        {{if and (not .CLI_SILENT) (or (ne .VERIFY "true") .CLI_VERBOSE)}}--verbose{{end}}
-        {{if and (eq .VERIFY "true") (not .CLI_VERBOSE)}}--hide-passed{{end}}
+        {{- if and (not .CLI_SILENT) (or (ne .VERIFY "true") .CLI_VERBOSE)}} --verbose{{end}}
+        {{- if and (eq .VERIFY "true") (not .CLI_VERBOSE)}} --hide-passed{{end}}
   verify: &verify
     desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
     vars: {LANGUAGE: '', VERIFY: 'true'}
     requires:
-      vars: [*optional_year, *optional_day, *optional_part, *optional_mode, *optimize]
+      vars: [*optional_year, *optional_day, *optional_part, *optional_mode]
     cmds: *run_command
   'verify:*':
     <<: *verify
@@ -80,7 +80,7 @@ tasks:
     cmds:
       - >-
         python3 scripts/answers.py --year {{.YEAR}} --day {{.DAY}}
-        {{if .PART}}--part {{.PART}}{{end}} --mode {{.MODE}}
+        {{- if .PART}} --part {{.PART}}{{end}} --mode {{.MODE}}
   list:
     desc: List all year/language directories
     cmds:
@@ -103,6 +103,9 @@ tasks:
   cookie:
     desc: Import a Firefox session (run on the host with Firefox closed)
     cmds: ['python3 scripts/read_cookie.py']
+  devcontainer:
+    desc: Build the image used by the devcontainer (requires Docker)
+    cmds: ['docker build -t aoc-devcontainer:latest ./.devcontainer']
 
 
   # ---
@@ -140,7 +143,6 @@ tasks:
     requires: {vars: [*optional_year]}
     vars:
       DIRS:
-        # This is also evaluated before the YEAR validator runs.
         sh: 'printf "%s " src/{{if .YEAR}}{{.YEAR | shellQuote}}{{else}}[0-9]*{{end}}/python'
     cmds:
       - ruff format src/{{.YEAR | default "[0-9]*"}}/python src/lib/python scripts/*.py
@@ -207,7 +209,6 @@ tasks:
   build:cpp:
     desc: Build C++ (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
-    label: 'build:cpp:{{.YEAR}}:{{.OPTIMIZE}}'
     cmds:
       - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
       - >-
@@ -265,7 +266,6 @@ tasks:
   build:dart:
     desc: Build Dart (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
-    label: 'build:dart:{{.YEAR}}:{{.OPTIMIZE}}'
     cmds:
       - 'dart pub get {{if .CLI_SILENT}}> /dev/null{{else}}>&2{{end}}'
       - mkdir -p build/dart/{{.YEAR}}/{{.OPTIMIZE}}
