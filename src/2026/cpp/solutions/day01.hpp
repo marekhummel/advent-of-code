@@ -1,15 +1,6 @@
 #pragma once
 
-#include "runner.hpp"
-
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <ranges>
-#include <string>
-#include <unordered_map>
-#include <utility>
-#include <vector>
+#include "util.hpp"
 
 namespace day01 {
 

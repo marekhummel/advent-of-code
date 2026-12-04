@@ -1,9 +1,6 @@
 #pragma once
 
-#include "runner.hpp"
-#include <array>
-#include <cstddef>
-#include <string_view>
+#include "util.hpp"
 
 namespace day02 {
 

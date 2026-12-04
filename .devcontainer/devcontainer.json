@@ -33,6 +33,7 @@
                 "golang.go",
                 "ziglang.vscode-zig",
                 "llvm-vs-code-extensions.vscode-clangd",
+                "Guyutongxue.cpp-reference",
                 "jakebecker.elixir-ls",
                 "sumneko.lua",
                 "JohnnyMorganz.stylua",
@@ -117,6 +118,7 @@
                     "-stdlib=libc++",
                     "-I${workspaceFolder}/src/lib/cpp"
                 ],
+                "cppref.alternative.enabled": true,
                 "elixirLS.mixEnv": "dev",
                 "elixirLS.fetchDeps": true,
                 "elixirLS.stdlibSrcDir": "/usr/local/src/elixir",

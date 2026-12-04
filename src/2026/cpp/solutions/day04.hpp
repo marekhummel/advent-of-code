@@ -1,12 +1,6 @@
 #pragma once
 
-#include "runner.hpp"
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <ranges>
-// #include <set>
-#include <utility>
+#include "util.hpp"
 
 namespace day04 {
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runner.hpp"
+#include "util.hpp"
 
 namespace dayXX {
 
