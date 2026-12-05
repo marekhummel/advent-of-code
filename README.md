@@ -71,6 +71,9 @@ answers with accepted answers from Advent of Code. Unfinished solutions and miss
 references are counted separately without failing; mismatches and execution errors fail.
 `FAILED` means a wrong answer; `ERROR` means a build, execution or reference-reading error.
 `--silent` hides command echoes and routine build output; errors and run results remain visible.
+Each result appears before any solution output, which is indented below it. The final stdout
+line is the answer; preceding lines are diagnostic output. Answers must fit on a single line.Terminal output uses
+bold context and coloured statuses; redirected output stays plain, and `NO_COLOR` disables styling.
 `solutions` requires `YEAR` and `DAY`, with optional `PART` and `MODE=sample|real|both`.
 
 ## Development

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import URLError
 
@@ -22,6 +23,23 @@ ENTRY_POINTS = {
     "lua": "main.lua",
     "dart": "main.dart",
 }
+
+STATUS_COLORS = {"PASS": "32", "FAILED": "31", "ERROR": "31", "UNSOLVED": "33", "UNKNOWN": "33"}
+
+
+def styled(text: str, code: str) -> str:
+    if sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb":
+        return f"\033[{code}m{text}\033[0m"
+    return text
+
+
+@dataclass
+class CaseResult:
+    status: str
+    detail: str
+    elapsed: float
+    stdout: str = ""
+    stderr: str = ""
 
 
 def execute(command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -51,12 +69,13 @@ def execute(command: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.CompletedProcess(command, process.returncode, stdout or "", stderr or "")
 
 
-def run_case(year: int, command: str, day: int, part: int, mode: str) -> tuple[str, str, float]:
+def run_case(year: int, command: str, day: int, part: int, mode: str) -> CaseResult:
     # Run solution
     start = time.perf_counter()
     result = execute(["bash", "-c", command, "--", f"{day:02}", str(part), mode])
     elapsed = time.perf_counter() - start
-    actual = result.stdout.removesuffix("\n")
+    output = result.stdout.removesuffix("\n")
+    stdout, _, actual = output.rpartition("\n")
 
     # Fatal return
     if result.returncode in (-signal.SIGINT, -signal.SIGTERM, 130, 143):
@@ -64,10 +83,13 @@ def run_case(year: int, command: str, day: int, part: int, mode: str) -> tuple[s
 
     # Non zero error
     if result.returncode:
-        detail = result.stderr.rstrip() or f"runner exited with {result.returncode}"
-        if actual:
-            detail = f"{actual}\n{detail}"
-        return "ERROR", detail, elapsed
+        return CaseResult(
+            "ERROR",
+            f"runner exited with {result.returncode}",
+            elapsed,
+            output,
+            result.stderr.rstrip(),
+        )
 
     # Classify and verify output
     if actual == "<Unsolved>":
@@ -90,10 +112,23 @@ def run_case(year: int, command: str, day: int, part: int, mode: str) -> tuple[s
             else:
                 status, detail = "FAILED", f'{actual} (expected was "{expected}")'
 
-    # Append stderr if present
+    return CaseResult(status, detail, elapsed, stdout, result.stderr.rstrip())
+
+
+def print_case(prefix: str, day: int, part: int, mode: str, result: CaseResult) -> None:
+    label = "SAMP" if mode == "sample" else "REAL"
+    context = styled(f"{prefix}D{day:02} P{part} {label}", "1")
+    timing = styled(f"({result.elapsed:8.5f} secs)", "2")
+    status = styled(f"[{result.status}]", STATUS_COLORS[result.status])
+    lines = result.detail.splitlines() or [""]
+    print(f"{context} {timing} {status}: {lines[0]}", flush=True)
+    for output in ("\n".join(lines[1:]), result.stdout):
+        for line in output.splitlines():
+            print(f"    {line}", flush=True)
     if result.stderr:
-        detail += f"\n{result.stderr.rstrip()}"
-    return status, detail, elapsed
+        print(styled("    stderr:", "2"), flush=True)
+        for line in result.stderr.splitlines():
+            print(f"        {line}", flush=True)
 
 
 def _solution_file(project: Path, language: str, day: int) -> Path:
@@ -178,6 +213,8 @@ def main() -> int:
         for output in (build.stdout, build.stderr):
             if output:
                 print(output.rstrip(), file=sys.stderr, flush=True)
+        if build.stdout or build.stderr:
+            print(styled("─" * 60, "2"), flush=True)
         if build.returncode in (130, 143):
             raise SystemExit(build.returncode)
         if build.returncode:
@@ -205,25 +242,21 @@ def main() -> int:
         command = launch.stdout.strip()
 
         # Run all days
-        print(f">>> RUNNING {year} in {language}", flush=True)
+        if args.day is None:
+            print(styled(f">>> RUNNING {year} in {language}", "1"), flush=True)
         for day in days:
             for part in parts:
                 for mode in modes:
-                    status, detail, elapsed = run_case(year, command, day, part, mode)
-                    totals[status] += 1
-                    if not args.hide_passed or status != "PASS":
-                        label = "SAMP" if mode == "sample" else "REAL"
-                        status_label = f"[{status}]:"
-                        print(
-                            f"{prefix}D{day:02} P{part} {label} ({elapsed:9.5f} secs) "
-                            f"{status_label:11}  {detail}",
-                            flush=True,
-                        )
+                    result = run_case(year, command, day, part, mode)
+                    totals[result.status] += 1
+                    if not args.hide_passed or result.status != "PASS":
+                        print_case(prefix, day, part, mode, result)
     if not totals:
         parser.error("No matching solution files found")
 
     print(
-        f"VERIFIED: {totals['PASS']} passed, {totals['FAILED']} failed, {totals['ERROR']} errors, "
+        styled("> VERIFIED:", "1")
+        + f" {totals['PASS']} passed, {totals['FAILED']} failed, {totals['ERROR']} errors, "
         f"{totals['UNSOLVED']} unsolved, {totals['UNKNOWN']} unknown",
         flush=True,
     )
