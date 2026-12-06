@@ -63,10 +63,10 @@ struct Display {
     unsigned long operator()(Backspace) const { return value / 10; }
 };
 
-inline unsigned long solve(const Microwave &microwave, std::size_t max_presses) {
+inline unsigned long solve(const Microwave &microwave, size_t max_presses) {
     unsigned long sum = 0;
     std::set<unsigned long> seen{0};
-    std::queue<std::pair<unsigned long, std::size_t>> queue;
+    std::queue<std::pair<unsigned long, size_t>> queue;
     queue.emplace(0, 0);
 
     while (!queue.empty()) {

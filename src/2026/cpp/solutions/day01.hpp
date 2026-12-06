@@ -5,12 +5,12 @@
 namespace day01 {
 
 inline int solve(const aoc::Input &input, auto compare) {
-    std::unordered_map<unsigned int, std::size_t> counts;
+    std::unordered_map<unsigned int, size_t> counts;
     for (const auto &line : input) {
         ++counts[std::stoi(line)];
     }
 
-    using Entry = std::pair<unsigned int, std::size_t>;
+    using Entry = std::pair<unsigned int, size_t>;
     std::vector<Entry> containers(counts.begin(), counts.end());
     std::ranges::sort(containers, compare, &Entry::second);
 

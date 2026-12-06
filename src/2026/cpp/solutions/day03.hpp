@@ -4,26 +4,26 @@
 
 namespace day03 {
 
-inline aoc::Unsigned find_squares(const aoc::Input &grid, bool allow_rotation) {
+inline aoc::Unsigned find_squares(const aoc::Grid<char> &grid, bool allow_rotation) {
     auto squares = 0;
-    for (std::size_t i = 0; i < grid.size(); ++i) {
-        for (std::size_t j = 0; j < grid[i].size(); ++j) {
+    for (size_t j = 0; j < grid.height(); ++j) {
+        for (size_t i = 0; i < grid.width(); ++i) {
             // Find start corner of grid
-            if (grid[i][j] != '#')
+            if (grid.get({i, j}) != '#')
                 continue;
 
             // Test all possible squares (towards bottom and right(ish))
-            for (std::size_t di = 1; di < grid.size(); ++di) {
-                for (std::size_t dj = 0; dj < grid[i].size(); ++dj) {
+            for (size_t di = 1; di < grid.width(); ++di) {
+                for (size_t dj = 0; dj < grid.height(); ++dj) {
                     // Verify its in grid bounds
-                    if (i < dj || i + di >= grid.size() || j + dj + di >= grid[i].size())
+                    if (j < dj || j + di >= grid.height() || i + dj + di >= grid.width())
                         break;
 
                     // Check square
-                    const auto i2 = i + di, j2 = j + dj;
-                    const auto i3 = i + di - dj, j3 = j + dj + di;
-                    const auto i4 = i - dj, j4 = j + di;
-                    if (grid[i2][j2] == '#' && grid[i3][j3] == '#' && grid[i4][j4] == '#')
+                    const aoc::Index second{i + dj, j + di};
+                    const aoc::Index third{i + dj + di, j + di - dj};
+                    const aoc::Index fourth{i + di, j - dj};
+                    if (grid[second] == '#' && grid[third] == '#' && grid[fourth] == '#')
                         ++squares;
 
                     // Only allow dj > 0 if allow_rotation flag is true
@@ -38,11 +38,11 @@ inline aoc::Unsigned find_squares(const aoc::Input &grid, bool allow_rotation) {
 }
 
 inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
-    return find_squares(input, false);
+    return find_squares(aoc::grid(input), false);
 }
 
 inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
-    return find_squares(input, true);
+    return find_squares(aoc::grid(input), true);
 }
 
 } // namespace day03
