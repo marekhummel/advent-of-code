@@ -120,8 +120,9 @@ def print_case(prefix: str, day: int, part: int, mode: str, result: CaseResult) 
     context = styled(f"{prefix}D{day:02} P{part} {label}", "1")
     timing = styled(f"({result.elapsed:8.5f} secs)", "2")
     status = styled(f"[{result.status}]", STATUS_COLORS[result.status])
+    spacing = " " * (max(map(len, STATUS_COLORS)) - len(result.status) + 1)
     lines = result.detail.splitlines() or [""]
-    print(f"{context} {timing} {status}: {lines[0]}", flush=True)
+    print(f"{context} {timing} {status}:{spacing}{lines[0]}", flush=True)
     for output in ("\n".join(lines[1:]), result.stdout):
         for line in output.splitlines():
             print(f"    {line}", flush=True)

@@ -5,13 +5,18 @@
 // IWYU pragma: begin_exports
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <format>
 #include <functional>
+#include <queue>
 #include <ranges>
-#include <set>
+#include <regex>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 // IWYU pragma: end_exports

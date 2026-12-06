@@ -1,10 +1,6 @@
 #pragma once
 
 #include "util.hpp"
-#include <climits>
-#include <format>
-#include <queue>
-#include <regex>
 
 namespace day05 {
 
@@ -65,7 +61,7 @@ struct Display {
 
 inline unsigned long solve(const Microwave &microwave, size_t max_presses) {
     unsigned long sum = 0;
-    std::set<unsigned long> seen{0};
+    std::unordered_set<unsigned long> seen{0};
     std::queue<std::pair<unsigned long, size_t>> queue;
     queue.emplace(0, 0);
 
