@@ -42,45 +42,57 @@ env:
 
 tasks:
   default:
-    cmds: [task --list]
+    cmds:
+      - task --list
 
-  # Common
+  # Run and verify
   'run:*':
     desc: Run and verify a language (YEAR; optional DAY, PART, MODE=both, OPTIMIZE=debug; --silent hides build output)
-    vars: {LANGUAGE: '{{index .MATCH 0}}', VERIFY: 'false'}
     requires:
       vars: [*year, *optional_day, *optional_part, *optional_mode, *optimize]
+    vars:
+      LANGUAGE: '{{index .MATCH 0}}'
     preconditions:
       - sh: test -f src/{{.YEAR}}/{{.LANGUAGE}}/main.*
         msg: 'Missing entry point for {{.LANGUAGE}}/{{.YEAR}}'
-    cmds: &run_command
-      - >-
-        python3 scripts/run.py
-        {{- if .LANGUAGE}} --lang {{.LANGUAGE | shellQuote}}{{end}}
-        {{- if .YEAR}} --year {{.YEAR}}{{end}}
-        {{- if .DAY}} --day {{.DAY}}{{end}}
-        {{- if .PART}} --part {{.PART}}{{end}}
-        --mode {{.MODE}} --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
-        {{- if and (not .CLI_SILENT) (or (ne .VERIFY "true") .CLI_VERBOSE)}} --verbose{{end}}
-        {{- if and (eq .VERIFY "true") (not .CLI_VERBOSE)}} --hide-passed{{end}}
+    cmds:
+      - task: execute
+        vars: {LANGUAGE: '{{.LANGUAGE}}', VERIFY: 'false'}
   verify: &verify
     desc: Verify all languages (optional YEAR, DAY, PART, MODE; --verbose shows all results)
-    vars: {LANGUAGE: '', VERIFY: 'true'}
     requires:
       vars: [*optional_year, *optional_day, *optional_part, *optional_mode]
-    cmds: *run_command
+    vars:
+      LANGUAGE: ''
+    cmds:
+      - task: execute
+        vars: {LANGUAGE: '{{.LANGUAGE}}', VERIFY: 'true'}
   'verify:*':
     <<: *verify
     desc: Verify a language (e.g. verify:python; optional YEAR, DAY, PART, MODE; --verbose shows all results)
-    vars: {LANGUAGE: '{{index .MATCH 0}}', VERIFY: 'true'}
-  solutions:
-    desc: Show reference answers (YEAR, DAY; optional PART, MODE=both)
-    requires:
-      vars: [*year, *day, *optional_part, *optional_mode]
-    cmds:
-      - >-
-        python3 scripts/answers.py --year {{.YEAR}} --day {{.DAY}}
+    vars:
+      LANGUAGE: '{{index .MATCH 0}}'
+  execute:
+    internal: true
+    vars:
+      RUN_ARGS: >-
+        {{- if .LANGUAGE}} --lang {{.LANGUAGE | shellQuote}}{{end}}
+        {{- if .YEAR}} --year {{.YEAR}}{{end}}
+        {{- if .DAY}} --day {{.DAY}}{{end}}
         {{- if .PART}} --part {{.PART}}{{end}} --mode {{.MODE}}
+        --optimize {{if eq .VERIFY "true"}}fast{{else}}{{.OPTIMIZE}}{{end}}
+        {{- if and (not .CLI_SILENT) (or (ne .VERIFY "true") .CLI_VERBOSE)}} --verbose{{end}}
+        {{- if and (eq .VERIFY "true") (not .CLI_VERBOSE)}} --hide-passed{{end}}
+    cmds:
+      - python3 scripts/run.py{{.RUN_ARGS}}
+
+  # Common
+  solutions:
+    desc: Show sample and accepted answers for a day (YEAR, DAY)
+    requires:
+      vars: [*year, *day]
+    cmds:
+      - 'python3 scripts/answers.py --year {{.YEAR}} --day {{.DAY}}'
   list:
     desc: List all year/language directories
     cmds:
@@ -91,21 +103,25 @@ tasks:
   # Prep
   'newday:*':
     desc: Create and register a day with sample files and input (e.g. newday:rust; YEAR, DAY)
-    vars: {LANGUAGE: '{{index .MATCH 0}}'}
     requires:
       vars: [*year, *day]
-    cmds: ['python3 scripts/new_day.py {{.LANGUAGE}} {{.YEAR}} {{.DAY}}']
+    vars: {LANGUAGE: '{{index .MATCH 0}}'}
+    cmds:
+      - 'python3 scripts/new_day.py {{.LANGUAGE}} {{.YEAR}} {{.DAY}}'
   input:
     desc: Download inputs explicitly (YEAR, optional DAY)
     requires:
       vars: [*year, *optional_day]
-    cmds: ['bash scripts/download_inputs.sh {{.YEAR}} "{{.DAY}}"']
+    cmds:
+      - 'bash scripts/download_inputs.sh {{.YEAR}} "{{.DAY}}"'
   cookie:
     desc: Import a Firefox session (run on the host with Firefox closed)
-    cmds: ['python3 scripts/read_cookie.py']
+    cmds:
+      - 'python3 scripts/read_cookie.py'
   devcontainer:
     desc: Build the image used by the devcontainer (requires Docker)
-    cmds: ['docker build -t aoc-devcontainer:latest ./.devcontainer']
+    cmds:
+      - 'docker build -t aoc-devcontainer:latest ./.devcontainer'
 
 
   # ---
@@ -114,7 +130,11 @@ tasks:
   build:rust:
     desc: Build Rust (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
-    cmds: ['cargo build {{if .CLI_SILENT}}--quiet {{end}}--locked {{if ne .OPTIMIZE "debug"}}--release {{end}}--bin main{{.YEAR}}']
+    vars:
+      QUIET_FLAG: '{{if .CLI_SILENT}} --quiet{{end}}'
+      RELEASE_FLAG: '{{if ne .OPTIMIZE "debug"}} --release{{end}}'
+    cmds:
+      - 'cargo build{{.QUIET_FLAG}} --locked{{.RELEASE_FLAG}} --bin main{{.YEAR}}'
   command:rust:
     requires: *command
     vars:
@@ -124,15 +144,20 @@ tasks:
   check:rust:
     desc: Format and check Rust (optional YEAR)
     requires: {vars: [*optional_year]}
+    vars:
+      TARGETS: '{{if .YEAR}}--bin main{{.YEAR}}{{else}}--all-targets{{end}}'
     cmds:
       - rustfmt --edition 2024 src/{{.YEAR | default "[0-9]*"}}/rust/main.rs src/lib/rust/aoc_lib.rs
-      - cargo clippy --locked {{if .YEAR}}--bin main{{.YEAR}}{{else}}--all-targets{{end}} -- -D warnings
+      - cargo clippy --locked {{.TARGETS}} -- -D warnings
 
   # Python
   build:python:
     desc: Install Python dependencies
     set: [pipefail]
-    cmds: ['sudo python3.15 -m pip install {{if .CLI_SILENT}}--quiet {{end}}--break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"']
+    vars:
+      QUIET_FLAG: '{{if .CLI_SILENT}} --quiet{{end}}'
+    cmds:
+      - 'sudo python3.15 -m pip install{{.QUIET_FLAG}} --break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"'
   command:python:
     requires: *command
     vars:
@@ -154,7 +179,10 @@ tasks:
   build:golang:
     desc: Build Go (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
-    cmds: ['go build {{if eq .OPTIMIZE "debug"}}-gcflags="all=-N -l" {{end}}-o build/golang/bin/main{{.YEAR}} ./src/{{.YEAR}}/golang']
+    vars:
+      DEBUG_FLAGS: '{{if eq .OPTIMIZE "debug"}} -gcflags="all=-N -l"{{end}}'
+    cmds:
+      - 'go build{{.DEBUG_FLAGS}} -o build/golang/bin/main{{.YEAR}} ./src/{{.YEAR}}/golang'
   command:golang:
     requires: *command
     vars:
@@ -175,8 +203,10 @@ tasks:
   build:zig:
     desc: Build Zig (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
+    vars:
+      COLOR_FLAGS: '{{if .CLI_SILENT}} --color off{{end}}'
     cmds:
-      - 'zig build {{if .CLI_SILENT}}--color off {{end}}--pkg-dir build/zig/packages --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_main'
+      - 'zig build{{.COLOR_FLAGS}} --pkg-dir build/zig/packages --prefix build/zig/out -Doptimize={{.OPTIMIZE}} {{.YEAR}}_main'
   command:zig:
     requires: *command
     vars:
@@ -185,13 +215,15 @@ tasks:
   check:zig:
     desc: Format Zig (optional YEAR)
     requires: {vars: [*optional_year]}
-    cmds: ['zig fmt src/{{.YEAR | default "[0-9]*"}}/zig src/lib/zig build.zig']
+    cmds:
+      - 'zig fmt src/{{.YEAR | default "[0-9]*"}}/zig src/lib/zig build.zig'
 
   # Elixir
   build:elixir:
     desc: Build Elixir (YEAR)
     requires: {vars: [*year]}
-    cmds: ['MIX_ENV=prod {{if .CLI_SILENT}}MIX_QUIET=1 {{end}}mix aoc {{.YEAR}}']
+    cmds:
+      - 'MIX_ENV=prod {{if .CLI_SILENT}}MIX_QUIET=1 {{end}}mix aoc {{.YEAR}}'
   command:elixir:
     requires: *command
     vars:
@@ -269,13 +301,16 @@ tasks:
   build:dart:
     desc: Build Dart (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
+    vars:
+      COMPILE_MODE: '{{if eq .OPTIMIZE "debug"}}kernel{{else}}exe{{end}}'
+      EXTENSION: '{{if eq .OPTIMIZE "debug"}}.dill{{end}}'
     cmds:
       - 'dart pub get {{if .CLI_SILENT}}> /dev/null{{else}}>&2{{end}}'
       - mkdir -p build/dart/{{.YEAR}}/{{.OPTIMIZE}}
       - |
-        if output=$(dart compile {{if eq .OPTIMIZE "debug"}}kernel{{else}}exe{{end}} \
+        if output=$(dart compile {{.COMPILE_MODE}} \
           src/{{.YEAR}}/dart/main.dart \
-          -o build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{if eq .OPTIMIZE "debug"}}.dill{{end}}); then
+          -o build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{.EXTENSION}}); then
           {{if .CLI_SILENT}}:{{else}}printf '%s\n' "$output" >&2{{end}}
         else
           printf '%s\n' "$output" >&2
@@ -291,7 +326,11 @@ tasks:
   check:dart:
     desc: Format and analyse Dart (optional YEAR)
     requires: {vars: [*optional_year]}
+    vars:
+      ANALYZE_PATHS: '{{if .YEAR}}src/{{.YEAR}}/dart src/lib/dart{{else}}src{{end}}'
     cmds:
       - dart format src/{{.YEAR | default "[0-9]*"}}/dart src/lib/dart
-      - dart analyze --fatal-infos src/{{if .YEAR}}{{.YEAR}}/dart{{end}}
-      - '{{if .YEAR}}dart analyze --fatal-infos src/lib/dart{{end}}'
+      - |
+        for path in {{.ANALYZE_PATHS}}; do
+          dart analyze --fatal-infos "$path" || exit "$?"
+        done
