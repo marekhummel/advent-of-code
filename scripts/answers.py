@@ -117,17 +117,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--day", type=int, required=True)
-    parser.add_argument("--part", type=int, choices=(1, 2))
-    parser.add_argument("--mode", choices=("sample", "real", "both"), default="both")
     args = parser.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    parts = (args.part,) if args.part else (1, 2)
-    modes = ("sample", "real") if args.mode == "both" else (args.mode,)
     last_day = 25 if args.year < 2025 else 12
-    for part in parts:
+    for part in (1, 2):
         if args.day == last_day and part == 2:
             continue
-        for mode in modes:
+        for mode in ("sample", "real"):
             answer = get_answer(args.year, args.day, part, mode)
             label = "SAMP" if mode == "sample" else "REAL"
             print(

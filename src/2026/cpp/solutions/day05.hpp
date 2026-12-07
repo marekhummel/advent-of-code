@@ -18,7 +18,7 @@ struct Microwave {
 
     static Microwave from_input(const aoc::Input &input, unsigned long max_value) {
         const auto text = aoc::single(input);
-        std::regex btn_regex(R"(\[(.*?)\])");
+        static const std::regex btn_regex(R"(\[(.*?)\])");
         auto begin = std::sregex_token_iterator(text.begin(), text.end(), btn_regex, 1);
         auto end = std::sregex_token_iterator();
 

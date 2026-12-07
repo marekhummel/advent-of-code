@@ -209,12 +209,15 @@ tasks:
   build:cpp:
     desc: Build C++ (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
+    vars:
+      HARDENING: '{{if eq .OPTIMIZE "debug"}}DEBUG{{else}}FAST{{end}}'
+      BUILD_FLAGS: '{{if eq .OPTIMIZE "debug"}}-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer{{else}}-O2 -DNDEBUG{{end}}'
     cmds:
       - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
       - >-
-        clang++ -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -Wall -Wextra -Wpedantic -Werror
-        -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_{{if eq .OPTIMIZE "debug"}}DEBUG{{else}}FAST{{end}}
-        {{if eq .OPTIMIZE "debug"}}-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer{{else}}-O2 -DNDEBUG{{end}}
+        clang++ -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
+        -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_{{.HARDENING}}
+        {{.BUILD_FLAGS}}
         src/{{.YEAR}}/cpp/main.cpp src/lib/cpp/runner.cpp
         -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main
   command:cpp:
@@ -228,7 +231,7 @@ tasks:
     requires: {vars: [*optional_year]}
     cmds:
       - clang-format -i src/{{.YEAR | default "[0-9]*"}}/cpp/*.cpp src/{{.YEAR | default "[0-9]*"}}/cpp/solutions/*.hpp src/lib/cpp/*.cpp src/lib/cpp/*.hpp
-      - clang-tidy src/{{.YEAR | default "[0-9]*"}}/cpp/main.cpp src/lib/cpp/runner.cpp -- -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -Wall -Wextra -Wpedantic -Werror
+      - clang-tidy src/{{.YEAR | default "[0-9]*"}}/cpp/main.cpp src/lib/cpp/runner.cpp -- -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
 
   # Lua
   build:lua:

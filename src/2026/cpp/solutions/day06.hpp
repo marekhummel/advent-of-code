@@ -28,6 +28,7 @@ inline aoc::Grid<Light> untangle(const aoc::Input &input) {
     const auto size = (size_t)std::sqrt(cables.size());
     auto grid = aoc::Grid<Light>::empty(size, size);
 
+    // Loop over grid top to bottom, left to right, and place first fitting light in each cell
     auto available = cables | std::views::keys | std::ranges::to<std::unordered_set>();
     for (size_t j = 0; j < size; ++j) {
         for (size_t i = 0; i < size; ++i) {
@@ -82,7 +83,7 @@ inline aoc::Result part2(const aoc::Input &input, bool sample) {
         }
     }
 
-    // Find orientation (8 possibles)
+    // Find orientation (8 possibles) - solvable with lin alg, but less clear
     const auto anchor = grid_map.at(1);
     const auto anchor_ref = preset.at(1);
 

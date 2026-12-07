@@ -83,6 +83,7 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
     && apt-get install -y --no-install-recommends \
         clang-${LLVM_VERSION} libclang-rt-${LLVM_VERSION}-dev libc++-${LLVM_VERSION}-dev libc++abi-${LLVM_VERSION}-dev \
         clangd-${LLVM_VERSION} clang-format-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} lldb-${LLVM_VERSION} llvm-${LLVM_VERSION} \
+        libeigen3-dev \
     && for tool in clang clang++ clangd clang-format clang-tidy lldb llvm-symbolizer; do \
         ln -s "/usr/bin/${tool}-${LLVM_VERSION}" "/usr/local/bin/${tool}"; \
        done \

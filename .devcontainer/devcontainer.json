@@ -116,7 +116,9 @@
                 "clangd.fallbackFlags": [
                     "-std=c++23",
                     "-stdlib=libc++",
-                    "-I${workspaceFolder}/src/lib/cpp"
+                    "-I${workspaceFolder}/src/lib/cpp",
+                    "-isystem",
+                    "/usr/include/eigen3"
                 ],
                 "cppref.alternative.enabled": true,
                 "elixirLS.mixEnv": "dev",
