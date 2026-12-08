@@ -6,6 +6,7 @@
 #include "solutions/day05.hpp" // IWYU pragma: keep
 #include "solutions/day06.hpp" // IWYU pragma: keep
 #include "solutions/day07.hpp" // IWYU pragma: keep
+#include "solutions/day08.hpp" // IWYU pragma: keep
 // aoc:imports
 
 int main(int argc, char *argv[]) {
@@ -18,6 +19,7 @@ int main(int argc, char *argv[]) {
                         {5, AOC_SOLUTION(day05)},
                         {6, AOC_SOLUTION(day06)},
                         {7, AOC_SOLUTION(day07)},
+                        {8, AOC_SOLUTION(day08)},
                         // aoc:solutions
                     });
 }

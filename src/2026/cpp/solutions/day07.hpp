@@ -2,12 +2,6 @@
 
 #include "util.hpp"
 #include <Eigen/Dense>
-#include <cmath>
-#include <set>
-#include <stdexcept>
-#include <unordered_map>
-#include <variant>
-#include <vector>
 
 namespace day07 {
 
@@ -46,7 +40,7 @@ inline EmergencyMap parse(const aoc::Input &input) {
 /* Locate a target by solving a system of linear equations */
 inline std::optional<Direct> locate(const std::string &target, const EmergencyMap &instructions) {
     // Collect all mentioned names and assign them to columns in the matrix
-    std::set<std::string> names;
+    std::unordered_set<std::string> names;
     Eigen::Index rows = 0;
     for (const auto &[name, options] : instructions) {
         names.insert(name);
