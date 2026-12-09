@@ -40,6 +40,14 @@
                 "Dart-Code.dart-code"
             ],
             "settings": {
+                "rust-analyzer.files.excludeDirs": [
+                    "scripts/templates"
+                ],
+                "gopls": {
+                    "directoryFilters": [
+                        "-scripts/templates"
+                    ]
+                },
                 "files.encoding": "utf8",
                 "files.eol": "\n",
                 "files.insertFinalNewline": true,
@@ -113,13 +121,6 @@
                 "zig.zls.path": "/usr/local/bin/zls",
                 "zig.zls.globalCachePath": "${workspaceFolder}/build/zig/zls",
                 "clangd.path": "/usr/local/bin/clangd",
-                "clangd.fallbackFlags": [
-                    "-std=c++23",
-                    "-stdlib=libc++",
-                    "-I${workspaceFolder}/src/lib/cpp",
-                    "-isystem",
-                    "/usr/include/eigen3"
-                ],
                 "cppref.alternative.enabled": true,
                 "elixirLS.mixEnv": "dev",
                 "elixirLS.fetchDeps": true,

@@ -138,8 +138,6 @@ def _solution_file(project: Path, language: str, day: int) -> Path:
     match language:
         case "golang":
             return folder / f"day{day:02}/solution.go"
-        case "cpp":
-            return folder / f"day{day:02}.hpp"
 
     return folder / f"day{day:02}{Path(ENTRY_POINTS[language]).suffix}"
 

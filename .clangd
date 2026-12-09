@@ -1,0 +1,19 @@
+CompileFlags:
+  Add: [-std=c++23, -stdlib=libc++, -isystem, /usr/include/eigen3]
+---
+If:
+  PathMatch: src/[0-9]+/cpp/[^/]+
+CompileFlags:
+  Add: [-I../../lib/cpp]
+---
+If:
+  PathMatch: src/[0-9]+/cpp/solutions/.*
+CompileFlags:
+  Add: [-I../../../lib/cpp]
+---
+If:
+  PathMatch: scripts/templates/.*
+Diagnostics:
+  Suppress: '*'
+Index:
+  Background: Skip

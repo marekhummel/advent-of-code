@@ -1,12 +1,11 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day06 {
 
 using Light = unsigned long;
 
-inline std::unordered_map<Light, std::unordered_set<Light>> parse(const aoc::Input &input) {
+std::unordered_map<Light, std::unordered_set<Light>> parse(const aoc::Input &input) {
     std::unordered_map<Light, std::unordered_set<Light>> cables;
     for (const auto &line : input) {
         std::istringstream stream(line);
@@ -22,7 +21,7 @@ inline std::unordered_map<Light, std::unordered_set<Light>> parse(const aoc::Inp
     return cables;
 }
 
-inline aoc::Grid<Light> untangle(const aoc::Input &input) {
+aoc::Grid<Light> untangle(const aoc::Input &input) {
     const auto cables = parse(input);
 
     const auto size = (size_t)std::sqrt(cables.size());
@@ -56,12 +55,12 @@ inline aoc::Grid<Light> untangle(const aoc::Input &input) {
     return grid;
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     auto grid = untangle(input);
     return grid[{grid.width() / 2, grid.height() / 2}];
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool sample) {
+aoc::Result part2(const aoc::Input &input, bool sample) {
     // Sample input context (reference coordinates)
     using Cell = std::pair<long, long>;
     const auto preset

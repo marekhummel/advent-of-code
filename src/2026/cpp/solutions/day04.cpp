@@ -1,10 +1,9 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day04 {
 
-inline size_t shortest_sequence(const std::string &barcode) {
+size_t shortest_sequence(const std::string &barcode) {
     // Check increasingly longer patterns
     for (size_t pattern_len = 1; pattern_len <= barcode.size(); ++pattern_len) {
         // Validate if pattern is possible
@@ -41,12 +40,12 @@ inline size_t shortest_sequence(const std::string &barcode) {
     std::unreachable();
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     auto lengths = input | std::views::transform(shortest_sequence);
     return std::ranges::fold_left(lengths, size_t{0}, std::plus{});
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     return shortest_sequence(aoc::single(input));
 }
 

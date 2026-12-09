@@ -1,5 +1,4 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 #include <Eigen/Dense>
 
@@ -14,7 +13,7 @@ struct Between { std::string first, second; };
 using Instruction = std::variant<Direct, Relative, Between>;
 using EmergencyMap = std::unordered_map<std::string, std::vector<Instruction>>;
 
-inline EmergencyMap parse(const aoc::Input &input) {
+EmergencyMap parse(const aoc::Input &input) {
     static const std::regex direct(R"((\w+) is at ([+-]?\d+),([+-]?\d+))");
     static const std::regex relative(R"((\w+) is ([+-]?\d+),([+-]?\d+) from (\w+))");
     static const std::regex between(R"((\w+) is between (\w+) and (\w+))");
@@ -38,7 +37,7 @@ inline EmergencyMap parse(const aoc::Input &input) {
 }
 
 /* Locate a target by solving a system of linear equations */
-inline std::optional<Direct> locate(const std::string &target, const EmergencyMap &instructions) {
+std::optional<Direct> locate(const std::string &target, const EmergencyMap &instructions) {
     // Collect all mentioned names and assign them to columns in the matrix
     std::unordered_set<std::string> names;
     Eigen::Index rows = 0;
@@ -105,7 +104,7 @@ inline std::optional<Direct> locate(const std::string &target, const EmergencyMa
     return Direct{std::lround(x), std::lround(y)};
 }
 
-inline aoc::Result solve(const aoc::Input &input, const std::string &target) {
+aoc::Result solve(const aoc::Input &input, const std::string &target) {
     auto instructions = parse(input);
 
     if (const auto position = locate(target, instructions)) {
@@ -115,11 +114,9 @@ inline aoc::Result solve(const aoc::Input &input, const std::string &target) {
     }
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
-    return solve(input, "SHOVEL");
-}
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) { return solve(input, "SHOVEL"); }
 
-inline aoc::Result part2(const aoc::Input &input, bool sample) {
+aoc::Result part2(const aoc::Input &input, bool sample) {
     return sample ? aoc::Status::NoSample : solve(input, "X");
 }
 

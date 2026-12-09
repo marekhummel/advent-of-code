@@ -1,10 +1,9 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day03 {
 
-inline aoc::Unsigned find_squares(const aoc::Grid<char> &grid, bool allow_rotation) {
+aoc::Unsigned find_squares(const aoc::Grid<char> &grid, bool allow_rotation) {
     auto squares = 0;
     for (const auto [index, cell] : grid.enumerate()) {
         // Find start corner of grid
@@ -36,11 +35,11 @@ inline aoc::Unsigned find_squares(const aoc::Grid<char> &grid, bool allow_rotati
     return squares;
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     return find_squares(aoc::grid(input), false);
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     return find_squares(aoc::grid(input), true);
 }
 

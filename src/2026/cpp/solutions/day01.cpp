@@ -1,10 +1,9 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day01 {
 
-inline int solve(const aoc::Input &input, auto compare) {
+int solve(const aoc::Input &input, auto compare) {
     std::unordered_map<unsigned int, size_t> counts;
     for (const auto &line : input) {
         ++counts[std::stoi(line)];
@@ -18,11 +17,11 @@ inline int solve(const aoc::Input &input, auto compare) {
     return std::ranges::fold_left(values, 1, std::multiplies{});
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     return solve(input, std::ranges::greater{});
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     return solve(input, std::ranges::less{});
 }
 

@@ -1,12 +1,11 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day02 {
 
-inline constexpr std::string_view waypoints = "roygbv";
+constexpr std::string_view waypoints = "roygbv";
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     const auto program = aoc::single(input);
 
     size_t position = 0;
@@ -21,7 +20,7 @@ inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     return distance;
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     const auto program = aoc::single(input);
     std::array<size_t, waypoints.size()> available{};
     for (char dest : program) {

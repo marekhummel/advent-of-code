@@ -241,17 +241,43 @@ tasks:
   build:cpp:
     desc: Build C++ (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
+    label: 'build:cpp:{{.YEAR}}:{{.OPTIMIZE}}'
+    sources:
+      - src/{{.YEAR}}/cpp/**/*.{cpp,hpp}
+      - src/lib/cpp/*.{cpp,hpp}
+      - Taskfile.yml
+    generates: ['build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main']
     vars:
       HARDENING: '{{if eq .OPTIMIZE "debug"}}DEBUG{{else}}FAST{{end}}'
       BUILD_FLAGS: '{{if eq .OPTIMIZE "debug"}}-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer{{else}}-O2 -DNDEBUG{{end}}'
+      CPP_SOURCES:
+        sh: find src/{{.YEAR}}/cpp src/lib/cpp -name '*.cpp' | sort
+      OBJECTS: '{{range .CPP_SOURCES | splitLines | compact}}build/cpp/{{$.YEAR}}/{{$.OPTIMIZE}}/{{. | base | trimSuffix ".cpp"}}.o {{end}}'
     cmds:
       - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
+      - for: {var: CPP_SOURCES}
+        task: cpp:object
+        vars:
+          SOURCE: '{{.ITEM}}'
+          HARDENING: '{{.HARDENING}}'
+          BUILD_FLAGS: '{{.BUILD_FLAGS}}'
+      - 'clang++ -stdlib=libc++ {{.BUILD_FLAGS}} {{.OBJECTS}} -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main'
+  cpp:object:
+    internal: true
+    label: 'cpp:object:{{.YEAR}}:{{.OPTIMIZE}}:{{.SOURCE}}'
+    vars:
+      OBJECT: 'build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/{{.SOURCE | base | trimSuffix ".cpp"}}.o'
+    sources:
+      - '{{.SOURCE}}'
+      - src/{{.YEAR}}/cpp/**/*.hpp
+      - src/lib/cpp/*.hpp
+      - Taskfile.yml
+    generates: ['{{.OBJECT}}']
+    cmds:
       - >-
         clang++ -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
         -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_{{.HARDENING}}
-        {{.BUILD_FLAGS}}
-        src/{{.YEAR}}/cpp/main.cpp src/lib/cpp/runner.cpp
-        -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main
+        {{.BUILD_FLAGS}} -c {{.SOURCE}} -o {{.OBJECT}}
   command:cpp:
     requires: *command
     vars:
@@ -262,8 +288,8 @@ tasks:
     desc: Format and check C++ (optional YEAR)
     requires: {vars: [*optional_year]}
     cmds:
-      - clang-format -i src/{{.YEAR | default "[0-9]*"}}/cpp/*.cpp src/{{.YEAR | default "[0-9]*"}}/cpp/solutions/*.hpp src/lib/cpp/*.cpp src/lib/cpp/*.hpp
-      - clang-tidy src/{{.YEAR | default "[0-9]*"}}/cpp/main.cpp src/lib/cpp/runner.cpp -- -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
+      - clang-format -i src/{{.YEAR | default "[0-9]*"}}/cpp/*.{cpp,hpp} src/{{.YEAR | default "[0-9]*"}}/cpp/solutions/*.cpp src/lib/cpp/*.cpp src/lib/cpp/*.hpp
+      - clang-tidy src/{{.YEAR | default "[0-9]*"}}/cpp/main.cpp src/{{.YEAR | default "[0-9]*"}}/cpp/solutions/*.cpp src/lib/cpp/runner.cpp -- -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
 
   # Lua
   build:lua:
@@ -301,6 +327,14 @@ tasks:
   build:dart:
     desc: Build Dart (YEAR, optional OPTIMIZE=debug)
     requires: {vars: [*year, *optimize]}
+    label: 'build:dart:{{.YEAR}}:{{.OPTIMIZE}}'
+    sources:
+      - src/{{.YEAR}}/dart/**/*.dart
+      - src/lib/dart/**/*.dart
+      - pubspec.yaml
+      - pubspec.lock
+      - Taskfile.yml
+    generates: ['build/dart/{{.YEAR}}/{{.OPTIMIZE}}/main{{.EXTENSION}}']
     vars:
       COMPILE_MODE: '{{if eq .OPTIMIZE "debug"}}kernel{{else}}exe{{end}}'
       EXTENSION: '{{if eq .OPTIMIZE "debug"}}.dill{{end}}'

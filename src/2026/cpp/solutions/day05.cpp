@@ -1,5 +1,4 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 
 namespace day05 {
@@ -59,7 +58,7 @@ struct Display {
     unsigned long operator()(Backspace) const { return value / 10; }
 };
 
-inline unsigned long solve(const Microwave &microwave, size_t max_presses) {
+unsigned long solve(const Microwave &microwave, size_t max_presses) {
     unsigned long sum = 0;
     std::unordered_set<unsigned long> seen{0};
     std::queue<std::pair<unsigned long, size_t>> queue;
@@ -86,11 +85,11 @@ inline unsigned long solve(const Microwave &microwave, size_t max_presses) {
     return sum;
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     return solve(Microwave::from_input(input, ULONG_MAX), 3);
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     return solve(Microwave::from_input(input, 9999), ULONG_MAX);
 }
 

@@ -1,14 +1,4 @@
-#include "runner.hpp"
-#include "solutions/day01.hpp" // IWYU pragma: keep
-#include "solutions/day02.hpp" // IWYU pragma: keep
-#include "solutions/day03.hpp" // IWYU pragma: keep
-#include "solutions/day04.hpp" // IWYU pragma: keep
-#include "solutions/day05.hpp" // IWYU pragma: keep
-#include "solutions/day06.hpp" // IWYU pragma: keep
-#include "solutions/day07.hpp" // IWYU pragma: keep
-#include "solutions/day08.hpp" // IWYU pragma: keep
-#include "solutions/day09.hpp" // IWYU pragma: keep
-// aoc:imports
+#include "solutions.hpp"
 
 int main(int argc, char *argv[]) {
     return aoc::run(argc, argv, 2026,

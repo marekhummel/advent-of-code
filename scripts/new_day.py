@@ -10,7 +10,7 @@ LANGUAGES = {
     "zig": "zig",
     "elixir": "ex",
     "golang": "go",
-    "cpp": "hpp",
+    "cpp": "cpp",
     "lua": "lua",
     "dart": "dart",
 }
@@ -63,9 +63,14 @@ def create_day(root: Path, lang: str, year: int, day: int) -> None:
         ],
         "cpp": [
             (
-                "main.cpp",
-                "// aoc:imports",
-                f'#include "solutions/{name}.hpp" // IWYU pragma: keep',
+                "solutions.hpp",
+                "// aoc:declarations",
+                (
+                    f"namespace {name} {{\n"
+                    "aoc::Result part1(const aoc::Input &input, bool sample);\n"
+                    "aoc::Result part2(const aoc::Input &input, bool sample);\n"
+                    f"}} // namespace {name}"
+                ),
             ),
             (
                 "main.cpp",

@@ -1,5 +1,4 @@
-#pragma once
-
+#include "../solutions.hpp"
 #include "util.hpp"
 #include <stdexcept>
 
@@ -15,7 +14,7 @@ struct Trace {
     }
 };
 
-inline const std::unordered_map<char, Trace> traces{
+const std::unordered_map<char, Trace> traces{
     {'|', {{aoc::Direction::North, aoc::Direction::South}, 2}},
     {'-', {{aoc::Direction::East, aoc::Direction::West}, 3}},
     {'F', {{aoc::Direction::East, aoc::Direction::South}, 5}},
@@ -27,7 +26,7 @@ inline const std::unordered_map<char, Trace> traces{
 };
 
 // Candidates stay as lazy view to avoid unneccessary allocations
-inline auto trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index) {
+auto trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index) {
     const auto fits = [&mainboard, index](char trace) {
         for (const auto direction : aoc::compass) {
             const auto neighbour = mainboard.get(index + direction, '#');
@@ -44,7 +43,7 @@ inline auto trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index)
     return std::string_view("|-F7LJ") | std::views::filter(fits);
 }
 
-inline bool no_closed_loop(const aoc::Grid<char> &mainboard, aoc::Index start) {
+bool no_closed_loop(const aoc::Grid<char> &mainboard, aoc::Index start) {
     // Suffices to check newly repaired trace
     auto direction = traces.at(mainboard[start]).openings.front();
     auto index = start + direction;
@@ -68,7 +67,7 @@ inline bool no_closed_loop(const aoc::Grid<char> &mainboard, aoc::Index start) {
     return connected == static_cast<size_t>(total_traces);
 }
 
-inline bool deduced_repair(aoc::Grid<char> &mainboard, bool check_loop) {
+bool deduced_repair(aoc::Grid<char> &mainboard, bool check_loop) {
     bool changed = true;
     while (changed) {
         changed = false;
@@ -95,7 +94,7 @@ inline bool deduced_repair(aoc::Grid<char> &mainboard, bool check_loop) {
     return true;
 }
 
-inline bool full_repair(aoc::Grid<char> &mainboard) {
+bool full_repair(aoc::Grid<char> &mainboard) {
     // Repair all traces with single option (including loop checks)
     if (!deduced_repair(mainboard, true)) {
         return false;
@@ -121,7 +120,7 @@ inline bool full_repair(aoc::Grid<char> &mainboard) {
     return true;
 }
 
-inline unsigned long build_time(const aoc::Grid<char> &mainboard) {
+unsigned long build_time(const aoc::Grid<char> &mainboard) {
     auto total = 0UL;
     for (const auto [index, trace] : mainboard.enumerate()) {
         const auto trace_time = traces.at(trace).time;
@@ -130,7 +129,7 @@ inline unsigned long build_time(const aoc::Grid<char> &mainboard) {
     return total;
 }
 
-inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     auto mainboard = aoc::grid(input);
     if (!deduced_repair(mainboard, false)) {
         throw std::runtime_error("Board has no valid repair");
@@ -138,7 +137,7 @@ inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     return build_time(mainboard);
 }
 
-inline aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
+aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     auto mainboard = aoc::grid(input);
     if (!full_repair(mainboard)) {
         throw std::runtime_error("Board has no single-loop repair");
