@@ -30,27 +30,26 @@ inline aoc::Grid<Light> untangle(const aoc::Input &input) {
 
     // Loop over grid top to bottom, left to right, and place first fitting light in each cell
     auto available = cables | std::views::keys | std::ranges::to<std::unordered_set>();
-    for (size_t j = 0; j < size; ++j) {
-        for (size_t i = 0; i < size; ++i) {
-            const size_t num_neighbors = (j != 0) + (j != size - 1) + (i != 0) + (i != size - 1);
+    for (auto [index, cell] : grid.enumerate()) {
+        const auto [i, j] = index;
+        const size_t num_neighbours = (j != 0) + (j != size - 1) + (i != 0) + (i != size - 1);
 
-            for (const auto light : available) {
-                const auto &light_neighbors = cables.at(light);
+        for (const auto light : available) {
+            const auto &light_neighbours = cables.at(light);
 
-                // Check if the candidate is compatible with the neighbors already placed
-                // in the grid, and if the light is corner / edge / center compatible
-                if (light_neighbors.size() != num_neighbors)
-                    continue;
-                if (j > 0 && !light_neighbors.contains(grid[{i, j - 1}]))
-                    continue;
-                if (i > 0 && !light_neighbors.contains(grid[{i - 1, j}]))
-                    continue;
+            // Check if the candidate is compatible with the neighbours already placed
+            // in the grid, and if the light is corner / edge / centre compatible
+            if (light_neighbours.size() != num_neighbours)
+                continue;
+            if (j > 0 && !light_neighbours.contains(grid[{i, j - 1}]))
+                continue;
+            if (i > 0 && !light_neighbours.contains(grid[{i - 1, j}]))
+                continue;
 
-                // Light can be placed here
-                grid[{i, j}] = light;
-                available.erase(light);
-                break;
-            }
+            // Light can be placed here
+            cell = light;
+            available.erase(light);
+            break;
         }
     }
 
@@ -65,9 +64,9 @@ inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
 inline aoc::Result part2(const aoc::Input &input, bool sample) {
     // Sample input context (reference coordinates)
     using Cell = std::pair<long, long>;
-    const auto preset =
-        sample ? std::unordered_map<Light, Cell>{{1, {11, 20}}, {2, {10, 22}}, {3, {12, 20}}}
-               : std::unordered_map<Light, Cell>{{1, {47, 30}}, {2, {29, 59}}, {3, {56, 35}}};
+    const auto preset
+        = sample ? std::unordered_map<Light, Cell>{{1, {11, 20}}, {2, {10, 22}}, {3, {12, 20}}}
+                 : std::unordered_map<Light, Cell>{{1, {47, 30}}, {2, {29, 59}}, {3, {56, 35}}};
     const Light target = sample ? 7 : 2026;
 
     // Untangle
@@ -75,12 +74,9 @@ inline aoc::Result part2(const aoc::Input &input, bool sample) {
 
     // Get grid indices of target and presets
     std::unordered_map<Light, Cell> grid_map;
-    for (size_t j = 0; j < grid.height(); ++j) {
-        for (size_t i = 0; i < grid.width(); ++i) {
-            const auto light = grid[{i, j}];
-            if (preset.contains(light) || light == target)
-                grid_map[light] = {static_cast<long>(i), static_cast<long>(j)};
-        }
+    for (const auto [index, light] : grid.enumerate()) {
+        if (preset.contains(light) || light == target)
+            grid_map[light] = {static_cast<long>(index.i), static_cast<long>(index.j)};
     }
 
     // Find orientation (8 possibles) - solvable with lin alg, but less clear
@@ -102,8 +98,8 @@ inline aoc::Result part2(const aoc::Input &input, bool sample) {
 
                 // Validate that this orientation works with the preset references
                 // then apply same transformation to the target to solve
-                if (transform(grid_map.at(2)) == preset.at(2) &&
-                    transform(grid_map.at(3)) == preset.at(3)) {
+                if (transform(grid_map.at(2)) == preset.at(2)
+                    && transform(grid_map.at(3)) == preset.at(3)) {
                     const auto [x, y] = transform(grid_map.at(target));
                     return std::to_string(x) + "," + std::to_string(y);
                 }

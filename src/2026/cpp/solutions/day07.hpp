@@ -57,8 +57,8 @@ inline std::optional<Direct> locate(const std::string &target, const EmergencyMa
     if (!names.contains(target))
         return std::nullopt;
 
-    const auto columns = std::views::zip(names, std::views::iota(Eigen::Index{0})) |
-                         std::ranges::to<std::unordered_map<std::string, Eigen::Index>>();
+    const auto columns = std::views::zip(names, std::views::iota(Eigen::Index{0}))
+                         | std::ranges::to<std::unordered_map<std::string, Eigen::Index>>();
 
     // One column per name, one row per instruction, and two right-hand sides for x and y
     Eigen::MatrixXd matrix = Eigen::MatrixXd::Zero(rows, columns.size());

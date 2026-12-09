@@ -16,10 +16,10 @@ original section. Per construction, that reversed string comes from the kth posi
 */
 inline char letter(const std::string &seed, size_t index) {
     while (index >= seed.length()) {
-        const auto index_normalized = index - seed.length();
-        const auto k = static_cast<size_t>((std::sqrt(1 + 8 * index_normalized) - 1) / 2);
+        const auto index_normalised = index - seed.length();
+        const auto k = static_cast<size_t>((std::sqrt(1 + 8 * index_normalised) - 1) / 2);
         const auto tk = k * (k + 1) / 2;
-        const auto offset = tk + k - index_normalized;
+        const auto offset = tk + k - index_normalised;
 
         index = k + offset;
     }
@@ -28,9 +28,9 @@ inline char letter(const std::string &seed, size_t index) {
 }
 
 inline std::string password(const std::string &seed, const size_t start, const size_t length) {
-    return std::views::iota(start - 1, start - 1 + length) |
-           std::views::transform([&seed](size_t index) { return letter(seed, index); }) |
-           std::ranges::to<std::string>();
+    return std::views::iota(start - 1, start - 1 + length)
+           | std::views::transform([&seed](size_t index) { return letter(seed, index); })
+           | std::ranges::to<std::string>();
 }
 
 inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {

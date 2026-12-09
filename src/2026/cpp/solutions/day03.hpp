@@ -6,30 +6,29 @@ namespace day03 {
 
 inline aoc::Unsigned find_squares(const aoc::Grid<char> &grid, bool allow_rotation) {
     auto squares = 0;
-    for (size_t j = 0; j < grid.height(); ++j) {
-        for (size_t i = 0; i < grid.width(); ++i) {
-            // Find start corner of grid
-            if (grid.get({i, j}) != '#')
-                continue;
+    for (const auto [index, cell] : grid.enumerate()) {
+        // Find start corner of grid
+        if (cell != '#')
+            continue;
 
-            // Test all possible squares (towards bottom and right(ish))
-            for (size_t di = 1; di < grid.width(); ++di) {
-                for (size_t dj = 0; dj < grid.height(); ++dj) {
-                    // Verify its in grid bounds
-                    if (j < dj || j + di >= grid.height() || i + dj + di >= grid.width())
-                        break;
+        // Test all possible squares (towards bottom and right(ish))
+        const auto [i, j] = index;
+        for (size_t di = 1; di < grid.width(); ++di) {
+            for (size_t dj = 0; dj < grid.height(); ++dj) {
+                // Verify its in grid bounds
+                if (j < dj || j + di >= grid.height() || i + dj + di >= grid.width())
+                    break;
 
-                    // Check square
-                    const aoc::Index second{i + dj, j + di};
-                    const aoc::Index third{i + dj + di, j + di - dj};
-                    const aoc::Index fourth{i + di, j - dj};
-                    if (grid[second] == '#' && grid[third] == '#' && grid[fourth] == '#')
-                        ++squares;
+                // Check square
+                const aoc::Index second{i + dj, j + di};
+                const aoc::Index third{i + dj + di, j + di - dj};
+                const aoc::Index fourth{i + di, j - dj};
+                if (grid[second] == '#' && grid[third] == '#' && grid[fourth] == '#')
+                    ++squares;
 
-                    // Only allow dj > 0 if allow_rotation flag is true
-                    if (!allow_rotation)
-                        break;
-                }
+                // Only allow dj > 0 if allow_rotation flag is true
+                if (!allow_rotation)
+                    break;
             }
         }
     }
