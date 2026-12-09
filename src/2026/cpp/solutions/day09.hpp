@@ -26,8 +26,9 @@ inline const std::unordered_map<char, Trace> traces{
     {'#', {{}, 0}},
 };
 
-inline std::vector<char> trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index) {
-    const auto fits = [&](char trace) {
+// Candidates stay as lazy view to avoid unneccessary allocations
+inline auto trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index) {
+    const auto fits = [&mainboard, index](char trace) {
         for (const auto direction : aoc::compass) {
             const auto neighbour = mainboard.get(index + direction, '#');
             if (neighbour == '.')
@@ -40,11 +41,34 @@ inline std::vector<char> trace_candidates(const aoc::Grid<char> &mainboard, aoc:
         return true;
     };
 
-    return std::string_view("|-F7LJ") | std::views::filter(fits)
-           | std::ranges::to<std::vector<char>>();
+    return std::string_view("|-F7LJ") | std::views::filter(fits);
 }
 
-inline bool deduced_repair(aoc::Grid<char> &mainboard) {
+inline bool no_closed_loop(const aoc::Grid<char> &mainboard, aoc::Index start) {
+    // Suffices to check newly repaired trace
+    auto direction = traces.at(mainboard[start]).openings.front();
+    auto index = start + direction;
+
+    size_t connected = 1;
+    while (index != start) {
+        // The path is still open
+        if (mainboard[index] == '.')
+            return true;
+
+        // Move forward
+        ++connected;
+        const auto &openings = traces.at(mainboard[index]).openings;
+        const auto incoming = direction.inverse();
+        direction = openings.front() == incoming ? openings.back() : openings.front();
+        index = index + direction;
+    }
+
+    const auto total_traces = std::ranges::count_if(mainboard.rows | std::views::join,
+                                                    [](char trace) { return trace != '#'; });
+    return connected == static_cast<size_t>(total_traces);
+}
+
+inline bool deduced_repair(aoc::Grid<char> &mainboard, bool check_loop) {
     bool changed = true;
     while (changed) {
         changed = false;
@@ -52,12 +76,17 @@ inline bool deduced_repair(aoc::Grid<char> &mainboard) {
             if (trace != '.')
                 continue;
 
-            const auto candidates = trace_candidates(mainboard, index);
-            if (candidates.empty())
-                return false; // Board is impossible
+            auto candidates = trace_candidates(mainboard, index);
+            auto current = candidates.begin();
+            if (current == candidates.end())
+                return false; // Board is impossible, no candidates
 
-            if (candidates.size() == 1) {
-                trace = candidates.front();
+            const auto candidate = *current;
+            // Only one candidate, repair it
+            if (++current == candidates.end()) {
+                trace = candidate;
+                if (check_loop && !no_closed_loop(mainboard, index))
+                    return false; // Board has closed loop but we are not done yet
                 changed = true;
             }
         }
@@ -66,54 +95,9 @@ inline bool deduced_repair(aoc::Grid<char> &mainboard) {
     return true;
 }
 
-// Open paths may still join; a closed loop must already contain every non-obstructed cell
-inline bool no_closed_loop(const aoc::Grid<char> &mainboard) {
-    const auto total_traces = std::ranges::count_if(mainboard.rows | std::views::join,
-                                                    [](char trace) { return trace != '#'; });
-
-    // Check all possible segments or loops on the mainboard
-    auto visited = aoc::Grid<bool>::empty(mainboard.width(), mainboard.height());
-    for (const auto [start, cell] : mainboard.enumerate()) {
-        if (cell == '#' || cell == '.' || visited[start])
-            continue;
-
-        visited[start] = true;
-
-        // Found a new unchecked trace, walk the segment, find out if its closed and how long it is
-        size_t connected = 1;
-        bool closed = false;
-        // Walk both ways from the start cause we are likely not at an end of the segment
-        for (auto direction : traces.at(cell).openings) {
-            auto index = start + direction;
-            while (mainboard[index] != '.') {
-                if (index == start) {
-                    closed = true;
-                    break;
-                }
-
-                visited[index] = true;
-                ++connected;
-                const auto &openings = traces.at(mainboard[index]).openings;
-                const auto incoming = direction.inverse();
-                direction = openings.front() == incoming ? openings.back() : openings.front();
-                index = index + direction;
-            }
-
-            // Loop is closed, no need to check the other direction
-            if (closed)
-                break;
-        }
-
-        // If loop is closed, it has to match the full length of the mainboard
-        if (closed && connected != static_cast<size_t>(total_traces))
-            return false;
-    }
-
-    return true;
-}
-
 inline bool full_repair(aoc::Grid<char> &mainboard) {
-    if (!deduced_repair(mainboard) || !no_closed_loop(mainboard)) {
+    // Repair all traces with single option (including loop checks)
+    if (!deduced_repair(mainboard, true)) {
         return false;
     }
 
@@ -125,7 +109,7 @@ inline bool full_repair(aoc::Grid<char> &mainboard) {
         for (const auto candidate : trace_candidates(mainboard, index)) {
             auto repaired = mainboard;
             repaired[index] = candidate;
-            if (full_repair(repaired)) {
+            if (no_closed_loop(repaired, index) && full_repair(repaired)) {
                 mainboard = std::move(repaired);
                 return true;
             }
@@ -148,7 +132,7 @@ inline unsigned long build_time(const aoc::Grid<char> &mainboard) {
 
 inline aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
     auto mainboard = aoc::grid(input);
-    if (!deduced_repair(mainboard)) {
+    if (!deduced_repair(mainboard, false)) {
         throw std::runtime_error("Board has no valid repair");
     }
     return build_time(mainboard);
