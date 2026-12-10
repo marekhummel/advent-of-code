@@ -1,15 +1,27 @@
-import re
 from concurrent.futures import ThreadPoolExecutor
+from functools import reduce
+from itertools import combinations
+from operator import xor
 
-from lib.python import ProblemInput, ProblemResult, Status
+from lib.python import ProblemInput, ProblemResult
 
 type Joltages = list[int]
 type Buttons = list[list[int]]
-type Machine = tuple[int, Buttons, Joltages]
+type Machine = tuple[int, int, Buttons, Joltages]
 
 
 def part1(data: ProblemInput, is_sample: bool) -> ProblemResult:
-    return Status.UNSOLVED
+    total = 0
+    for _, target, buttons, _ in parse(data):
+        masks = [sum(1 << i for i in button) for button in buttons]
+
+        total += next(
+            count
+            for count in range(len(masks) + 1)
+            if any(reduce(xor, comb, 0) == target for comb in combinations(masks, count))
+        )
+
+    return total
 
 
 def part2(data: ProblemInput, is_sample: bool) -> ProblemResult:
@@ -22,19 +34,12 @@ def part2(data: ProblemInput, is_sample: bool) -> ProblemResult:
 def parse(data: ProblemInput) -> list[Machine]:
     parsed = []
     for i, line in enumerate(data):
-        button_matches = re.findall(r"\(([^)]+)\)", line)
-        joltages_match = re.search(r"\{([^}]+)\}", line)
+        diagram, *button_strings, joltage_string = line.split()
+        target = sum(1 << pos for pos, light in enumerate(diagram[1:-1]) if light == "#")
+        buttons = [[int(x) for x in button[1:-1].split(",")] for button in button_strings]
+        joltages = [int(x) for x in joltage_string[1:-1].split(",")]
 
-        # Buttons in ()
-        buttons = []
-        for button_str in button_matches:
-            lights = [int(x) for x in button_str.split(",")]
-            buttons.append(lights)
-
-        # Joltages in {}
-        joltages = [int(x) for x in joltages_match.group(1).split(",")] if joltages_match else []
-
-        parsed.append((i, buttons, joltages))
+        parsed.append((i, target, buttons, joltages))
 
     return parsed
 
@@ -44,7 +49,7 @@ def joltage_config(machine: Machine) -> int:
     import pulp  # Import here to avoid unnecessary start up times
 
     # Setup
-    ident, buttons, joltages = machine
+    ident, _, buttons, joltages = machine
     prob = pulp.LpProblem(f"AOC2025_DAY10_{ident}", pulp.LpMinimize)
 
     # Decision variables: x[i] = number of times button i is pressed
