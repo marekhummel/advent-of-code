@@ -1,8 +1,27 @@
-from lib.python import ProblemInput, ProblemResult, Status
+from fractions import Fraction
+from itertools import combinations
+
+from lib.python import ProblemInput, ProblemResult
 
 
 def part1(data: ProblemInput, is_sample: bool) -> ProblemResult:
-    return Status.UNSOLVED
+    lower, upper = (7, 27) if is_sample else (200_000_000_000_000, 400_000_000_000_000)
+    total = 0
+    for (a, u), (b, v) in combinations(parse(data), 2):
+        determinant = u[0] * v[1] - u[1] * v[0]
+        if determinant == 0:
+            continue
+
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        s = Fraction(dx * v[1] - dy * v[0], determinant)
+        t = Fraction(dx * u[1] - dy * u[0], determinant)
+        if s < 0 or t < 0:
+            continue
+
+        x, y = a[0] + s * u[0], a[1] + s * u[1]
+        total += lower <= x <= upper and lower <= y <= upper
+
+    return total
 
 
 def part2(data: ProblemInput, is_sample: bool) -> ProblemResult:
