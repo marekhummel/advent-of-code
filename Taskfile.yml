@@ -253,14 +253,14 @@ tasks:
       CPP_SOURCES:
         sh: find src/{{.YEAR}}/cpp src/lib/cpp -name '*.cpp' | sort
       OBJECTS: '{{range .CPP_SOURCES | splitLines | compact}}build/cpp/{{$.YEAR}}/{{$.OPTIMIZE}}/{{. | base | trimSuffix ".cpp"}}.o {{end}}'
-    cmds:
-      - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
+    deps:
       - for: {var: CPP_SOURCES}
         task: cpp:object
         vars:
           SOURCE: '{{.ITEM}}'
           HARDENING: '{{.HARDENING}}'
           BUILD_FLAGS: '{{.BUILD_FLAGS}}'
+    cmds:
       - 'clang++ -stdlib=libc++ {{.BUILD_FLAGS}} {{.OBJECTS}} -o build/cpp/{{.YEAR}}/{{.OPTIMIZE}}/main'
   cpp:object:
     internal: true
@@ -274,6 +274,7 @@ tasks:
       - Taskfile.yml
     generates: ['{{.OBJECT}}']
     cmds:
+      - mkdir -p build/cpp/{{.YEAR}}/{{.OPTIMIZE}}
       - >-
         clang++ -std=c++23 -stdlib=libc++ -Isrc/lib/cpp -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Werror
         -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_{{.HARDENING}}
