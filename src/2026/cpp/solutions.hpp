@@ -47,4 +47,8 @@ aoc::Result part1(const aoc::Input &input, bool sample);
 aoc::Result part2(const aoc::Input &input, bool sample);
 } // namespace day09
 
+namespace day10 {
+aoc::Result part1(const aoc::Input &input, bool sample);
+aoc::Result part2(const aoc::Input &input, bool sample);
+} // namespace day10
 // aoc:declarations

@@ -9,6 +9,8 @@
 #include <cstddef>
 #include <format>
 #include <functional>
+#include <map>
+#include <optional>
 #include <queue>
 #include <ranges>
 #include <regex>
@@ -28,11 +30,20 @@ inline std::string single(const Input &input) {
     return input | std::views::join | std::ranges::to<std::string>();
 }
 
+// Nonempty blocks separated by empty lines, excluding the separators
+inline std::vector<Input> blocks(const Input &input) {
+    return input
+           | std::views::split(std::string{})
+           | std::views::filter([](auto block) { return !std::ranges::empty(block); })
+           | std::ranges::to<std::vector<Input>>();
+}
+
 // Zero-based coordinates: i is the column, j is the row
 struct Index {
     size_t i, j;
 
     bool operator==(const Index &) const = default;
+    auto operator<=>(const Index &) const = default;
 };
 
 class Direction {
@@ -47,6 +58,8 @@ class Direction {
 
   public:
     static const Direction North, East, South, West;
+
+    constexpr std::size_t index() const { return static_cast<std::size_t>(value); }
 
     constexpr Direction left() const { return turn(3); }
     constexpr Direction right() const { return turn(1); }
@@ -93,6 +106,9 @@ template <typename T> struct Grid {
     std::size_t width() const { return rows.empty() ? 0 : rows.front().size(); }
     std::size_t height() const { return rows.size(); }
 
+    // Row-major position in a flattened rectangular grid
+    std::size_t index_1d(Index index) const { return index.j * width() + index.i; }
+
     bool contains(Index index) const {
         return index.j < rows.size() && index.i < rows[index.j].size();
     }
@@ -134,6 +150,89 @@ template <typename T> struct Grid {
 // Read each input character into a grid cell
 inline Grid<char> grid(const Input &input) {
     return Grid<char>{input | std::ranges::to<std::vector<std::vector<char>>>()};
+}
+
+// Distances from one or more starts through unit-cost moves, optionally depth-limited
+template <typename State, typename Neighbours>
+std::map<State, unsigned long> bfs(const std::vector<State> &starts, Neighbours neighbours,
+                                   std::optional<unsigned long> max_steps = std::nullopt) {
+
+    // Collect all visited states in map and mark start states as 0 steps
+    std::map<State, unsigned long> distance;
+    std::queue<State> open;
+    for (const auto &start : starts)
+        if (distance.emplace(start, 0).second)
+            open.push(start);
+
+    // Explore all reachable states, stopping at max_steps
+    while (!open.empty()) {
+        const auto current = std::move(open.front());
+        open.pop();
+
+        const auto steps = distance.at(current);
+        if (max_steps && steps == *max_steps)
+            continue;
+
+        for (auto next : neighbours(current))
+            if (distance.emplace(next, steps + 1).second)
+                open.push(std::move(next));
+    }
+
+    // Return map of reached states and their distance from nearest start
+    return distance;
+}
+
+// Path finding with heuristic, returns distance to goal or std::nullopt if unreachable.
+// The heuristic must be admissible (never overestimate the true distance.
+template <typename State, typename Neighbours, typename Goal, typename Heuristic>
+std::optional<unsigned long> astar(const State &start, Neighbours neighbours, Goal is_goal,
+                                   Heuristic heuristic) {
+
+    // Frontier of exploration requires state and scores
+    struct Entry {
+        State state;
+        unsigned long g_score; // Actual steps from the start to this state
+        unsigned long f_score; // Estimated total steps: g_score + heuristic(state)
+    };
+    const auto comparator = [](const Entry &a, const Entry &b) {
+        return a.f_score > b.f_score || (a.f_score == b.f_score && a.g_score < b.g_score);
+    };
+    std::priority_queue<Entry, std::vector<Entry>, decltype(comparator)> open(comparator);
+    open.push({start, 0, heuristic(start)});
+
+    // Keep track of min steps to each visited state, to avoid revists
+    std::map<State, unsigned long> g_score_map{{start, 0}};
+
+    while (!open.empty()) {
+        // Check next with best heuristic estimate (best f_score)
+        const auto current = open.top();
+        open.pop();
+
+        // Same state has different entry with better g_score, skip this one
+        if (current.g_score != g_score_map.at(current.state))
+            continue;
+
+        // Sentinel
+        if (is_goal(current.state))
+            return current.g_score;
+
+        // Check neighbours
+        for (auto next : neighbours(current.state)) {
+            const auto g_score = current.g_score + 1;
+            // If we've already found a better path to this neighbour, skip it
+            auto [entry, inserted] = g_score_map.try_emplace(next, g_score);
+            if (!inserted && entry->second <= g_score)
+                continue;
+
+            // Better route found, try those next
+            entry->second = g_score;
+            const auto f_score = g_score + heuristic(next);
+            open.push({std::move(next), g_score, f_score});
+        }
+    }
+
+    // Goal not found, no more states to explore
+    return std::nullopt;
 }
 
 } // namespace aoc

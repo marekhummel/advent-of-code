@@ -59,30 +59,17 @@ struct Display {
 };
 
 unsigned long solve(const Microwave &microwave, size_t max_presses) {
-    unsigned long sum = 0;
-    std::unordered_set<unsigned long> seen{0};
-    std::queue<std::pair<unsigned long, size_t>> queue;
-    queue.emplace(0, 0);
-
-    while (!queue.empty()) {
-        const auto [display, presses] = queue.front();
-        queue.pop();
-
-        sum += display;
-
-        if (presses == max_presses) {
-            continue;
-        }
-
+    const auto neighbours = [&microwave](unsigned long display) {
+        std::vector<unsigned long> next;
         for (const auto &button : microwave.buttons) {
             const auto next_display = std::visit(Display{display}, button);
-            if (next_display <= microwave.max_value && seen.insert(next_display).second) {
-                queue.emplace(next_display, presses + 1);
-            }
+            if (next_display <= microwave.max_value)
+                next.push_back(next_display);
         }
-    }
-
-    return sum;
+        return next;
+    };
+    const auto reachable = aoc::bfs(std::vector{0UL}, neighbours, max_presses);
+    return std::ranges::fold_left(reachable | std::views::keys, 0UL, std::plus{});
 }
 
 aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
