@@ -235,4 +235,36 @@ std::optional<unsigned long> astar(const State &start, Neighbours neighbours, Go
     return std::nullopt;
 }
 
+// Inclusive integer interval; low > high represents an empty range
+struct Range {
+    long long low = 0, high = -1;
+
+    bool operator==(const Range &) const = default;
+
+    bool empty() const { return low > high; }
+    long long length() const { return empty() ? 0 : high - low + 1; }
+    bool contains(long long value) const { return low <= value && value <= high; }
+
+    // Sharing an endpoint counts as overlap; adjacency does not
+    bool overlaps(Range other) const {
+        return !empty() && !other.empty() && low <= other.high && other.low <= high;
+    }
+
+    Range intersection(Range other) const {
+        return {std::max(low, other.low), std::min(high, other.high)};
+    }
+
+    // Merge overlapping or adjacent ranges without filling gaps
+    std::optional<Range> merge(Range other) const {
+        if (empty())
+            return other;
+        if (other.empty())
+            return *this;
+        if ((high < other.low && high + 1 < other.low)
+            || (other.high < low && other.high + 1 < low))
+            return std::nullopt;
+        return Range{std::min(low, other.low), std::max(high, other.high)};
+    }
+};
+
 } // namespace aoc

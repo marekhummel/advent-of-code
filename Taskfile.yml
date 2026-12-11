@@ -157,7 +157,7 @@ tasks:
     vars:
       QUIET_FLAG: '{{if .CLI_SILENT}} --quiet{{end}}'
     cmds:
-      - 'sudo python3.15 -m pip install{{.QUIET_FLAG}} --break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"'
+      - 'sudo python3.15 -m pip install{{.QUIET_FLAG}} --disable-pip-version-check --break-system-packages --root-user-action ignore -r requirements.txt | sed "/^Requirement already satisfied/d"'
   command:python:
     requires: *command
     vars:

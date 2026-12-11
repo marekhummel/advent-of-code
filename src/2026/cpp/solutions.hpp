@@ -51,4 +51,8 @@ namespace day10 {
 aoc::Result part1(const aoc::Input &input, bool sample);
 aoc::Result part2(const aoc::Input &input, bool sample);
 } // namespace day10
+namespace day11 {
+aoc::Result part1(const aoc::Input &input, bool sample);
+aoc::Result part2(const aoc::Input &input, bool sample);
+} // namespace day11
 // aoc:declarations
