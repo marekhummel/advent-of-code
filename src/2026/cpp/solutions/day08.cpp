@@ -5,7 +5,7 @@ namespace day08 {
 
 std::tuple<std::string, size_t, size_t> parse(const aoc::Input &input) {
     const auto value = [](const std::string &line) { return line.substr(line.find(": ") + 2); };
-    return {value(input.at(0)), std::stoul(value(input.at(1))), std::stoul(value(input.at(2)))};
+    return {value(input.at(0)), std::stoull(value(input.at(1))), std::stoull(value(input.at(2)))};
 }
 
 /* Idea: Just consider the string after the seed. New section starts at the triangular

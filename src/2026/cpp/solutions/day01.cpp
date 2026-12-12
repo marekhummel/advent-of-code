@@ -3,13 +3,13 @@
 
 namespace day01 {
 
-int solve(const aoc::Input &input, auto compare) {
-    std::unordered_map<unsigned int, size_t> counts;
+int32_t solve(const aoc::Input &input, auto compare) {
+    std::unordered_map<uint32_t, size_t> counts;
     for (const auto &line : input) {
         ++counts[std::stoi(line)];
     }
 
-    using Entry = std::pair<unsigned int, size_t>;
+    using Entry = std::pair<uint32_t, size_t>;
     std::vector<Entry> containers(counts.begin(), counts.end());
     std::ranges::sort(containers, compare, &Entry::second);
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include <stdint.h>
 #include <iosfwd>
 #include <string>
 #include <unordered_map>
@@ -17,8 +17,8 @@ enum class Status {
     // An implemented solution deliberately declines this particular case
     Unsolved
 };
-using Signed = std::intmax_t;
-using Unsigned = std::uintmax_t;
+using Signed = int64_t;
+using Unsigned = uint64_t;
 using Result = std::variant<Signed, Unsigned, std::string, Status>;
 using Part = Result (*)(const Input &, bool);
 
@@ -32,7 +32,7 @@ struct Solution {
 std::ostream &operator<<(std::ostream &output, Status status);
 
 // Run DAY PART MODE (real|sample). Missing registrations fail; errors go to stderr.
-int run(int argc, char *argv[], int year, const std::unordered_map<int, Solution> &solutions);
+int run(int argc, char *argv[], int32_t year, const std::unordered_map<int32_t, Solution> &solutions);
 
 } // namespace aoc
 

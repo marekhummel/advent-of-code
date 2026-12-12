@@ -17,7 +17,7 @@ std::vector<aoc::Index> find(const aoc::Grid<char> &region, char target) {
            | std::ranges::to<std::vector<aoc::Index>>();
 }
 
-std::map<aoc::Index, unsigned long> shelter_distances(const aoc::Grid<char> &region) {
+std::map<aoc::Index, uint64_t> shelter_distances(const aoc::Grid<char> &region) {
     // Define robot movement, which is blocked by walls
     const auto neighbours = [&region](aoc::Index current) {
         return aoc::compass
@@ -30,17 +30,17 @@ std::map<aoc::Index, unsigned long> shelter_distances(const aoc::Grid<char> &reg
     return aoc::bfs(shelters, neighbours);
 }
 
-unsigned long shelter_unicast(const aoc::Grid<char> &region) {
+uint64_t shelter_unicast(const aoc::Grid<char> &region) {
     // Shelter distances are enough, so just find the robots and sum their distances
     const auto distances = shelter_distances(region);
 
-    auto sum = 0UL;
+    uint64_t sum = 0;
     for (const auto robot : find(region, '@'))
         sum += distances.at(robot);
     return sum;
 }
 
-unsigned long shelter_multicast(const aoc::Grid<char> &region) {
+uint64_t shelter_multicast(const aoc::Grid<char> &region) {
     using State = std::vector<aoc::Index>;
 
     // Define neighbour function, is_goal definition, and heuristic for A* search

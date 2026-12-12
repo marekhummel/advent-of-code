@@ -18,10 +18,10 @@ std::ostream& operator<<(std::ostream& output, Status status) {
     throw std::logic_error("Invalid result status");
 }
 
-int run(int argc, char* argv[], int year, const std::unordered_map<int, Solution>& solutions) {
-    int day = 0;
-    int part = 0;
-    const auto parse = [](std::string_view text, int& value) {
+int run(int argc, char* argv[], int32_t year, const std::unordered_map<int32_t, Solution>& solutions) {
+    int32_t day = 0;
+    int32_t part = 0;
+    const auto parse = [](std::string_view text, int32_t& value) {
         const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
         return error == std::errc{} && end == text.data() + text.size();
     };

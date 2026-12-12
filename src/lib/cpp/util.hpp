@@ -52,14 +52,14 @@ class Direction {
 
     constexpr explicit Direction(Value value) : value(value) {}
 
-    constexpr Direction turn(unsigned steps) const {
-        return Direction{static_cast<Value>((static_cast<unsigned>(value) + steps) % 4)};
+    constexpr Direction turn(uint32_t steps) const {
+        return Direction{static_cast<Value>((static_cast<uint32_t>(value) + steps) % 4)};
     }
 
   public:
     static const Direction North, East, South, West;
 
-    constexpr std::size_t index() const { return static_cast<std::size_t>(value); }
+    constexpr size_t index() const { return static_cast<size_t>(value); }
 
     constexpr Direction left() const { return turn(3); }
     constexpr Direction right() const { return turn(1); }
@@ -99,15 +99,15 @@ template <typename T> struct Grid {
     std::vector<std::vector<T>> rows;
 
     // Create a grid filled with value, defaulting to T{} in every cell
-    static Grid empty(std::size_t width, std::size_t height, const T &value = T{}) {
+    static Grid empty(size_t width, size_t height, const T &value = T{}) {
         return Grid{std::vector<std::vector<T>>(height, std::vector<T>(width, value))};
     }
 
-    std::size_t width() const { return rows.empty() ? 0 : rows.front().size(); }
-    std::size_t height() const { return rows.size(); }
+    size_t width() const { return rows.empty() ? 0 : rows.front().size(); }
+    size_t height() const { return rows.size(); }
 
     // Row-major position in a flattened rectangular grid
-    std::size_t index_1d(Index index) const { return index.j * width() + index.i; }
+    size_t index_1d(Index index) const { return index.j * width() + index.i; }
 
     bool contains(Index index) const {
         return index.j < rows.size() && index.i < rows[index.j].size();
@@ -154,11 +154,11 @@ inline Grid<char> grid(const Input &input) {
 
 // Distances from one or more starts through unit-cost moves, optionally depth-limited
 template <typename State, typename Neighbours>
-std::map<State, unsigned long> bfs(const std::vector<State> &starts, Neighbours neighbours,
-                                   std::optional<unsigned long> max_steps = std::nullopt) {
+std::map<State, uint64_t> bfs(const std::vector<State> &starts, Neighbours neighbours,
+                                   std::optional<uint64_t> max_steps = std::nullopt) {
 
     // Collect all visited states in map and mark start states as 0 steps
-    std::map<State, unsigned long> distance;
+    std::map<State, uint64_t> distance;
     std::queue<State> open;
     for (const auto &start : starts)
         if (distance.emplace(start, 0).second)
@@ -185,14 +185,14 @@ std::map<State, unsigned long> bfs(const std::vector<State> &starts, Neighbours 
 // Path finding with heuristic, returns distance to goal or std::nullopt if unreachable.
 // The heuristic must be admissible (never overestimate the true distance.
 template <typename State, typename Neighbours, typename Goal, typename Heuristic>
-std::optional<unsigned long> astar(const State &start, Neighbours neighbours, Goal is_goal,
+std::optional<uint64_t> astar(const State &start, Neighbours neighbours, Goal is_goal,
                                    Heuristic heuristic) {
 
     // Frontier of exploration requires state and scores
     struct Entry {
         State state;
-        unsigned long g_score; // Actual steps from the start to this state
-        unsigned long f_score; // Estimated total steps: g_score + heuristic(state)
+        uint64_t g_score; // Actual steps from the start to this state
+        uint64_t f_score; // Estimated total steps: g_score + heuristic(state)
     };
     const auto comparator = [](const Entry &a, const Entry &b) {
         return a.f_score > b.f_score || (a.f_score == b.f_score && a.g_score < b.g_score);
@@ -201,7 +201,7 @@ std::optional<unsigned long> astar(const State &start, Neighbours neighbours, Go
     open.push({start, 0, heuristic(start)});
 
     // Keep track of min steps to each visited state, to avoid revists
-    std::map<State, unsigned long> g_score_map{{start, 0}};
+    std::map<State, uint64_t> g_score_map{{start, 0}};
 
     while (!open.empty()) {
         // Check next with best heuristic estimate (best f_score)
@@ -237,13 +237,13 @@ std::optional<unsigned long> astar(const State &start, Neighbours neighbours, Go
 
 // Inclusive integer interval; low > high represents an empty range
 struct Range {
-    long long low = 0, high = -1;
+    int64_t low = 0, high = -1;
 
     bool operator==(const Range &) const = default;
 
     bool empty() const { return low > high; }
-    long long length() const { return empty() ? 0 : high - low + 1; }
-    bool contains(long long value) const { return low <= value && value <= high; }
+    int64_t length() const { return empty() ? 0 : high - low + 1; }
+    bool contains(int64_t value) const { return low <= value && value <= high; }
 
     // Sharing an endpoint counts as overlap; adjacency does not
     bool overlaps(Range other) const {

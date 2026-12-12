@@ -3,7 +3,7 @@
 
 namespace day06 {
 
-using Light = unsigned long;
+using Light = uint64_t;
 
 std::unordered_map<Light, std::unordered_set<Light>> parse(const aoc::Input &input) {
     std::unordered_map<Light, std::unordered_set<Light>> cables;
@@ -62,7 +62,7 @@ aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
 
 aoc::Result part2(const aoc::Input &input, bool sample) {
     // Sample input context (reference coordinates)
-    using Cell = std::pair<long, long>;
+    using Cell = std::pair<int64_t, int64_t>;
     const auto preset
         = sample ? std::unordered_map<Light, Cell>{{1, {11, 20}}, {2, {10, 22}}, {3, {12, 20}}}
                  : std::unordered_map<Light, Cell>{{1, {47, 30}}, {2, {29, 59}}, {3, {56, 35}}};
@@ -75,7 +75,7 @@ aoc::Result part2(const aoc::Input &input, bool sample) {
     std::unordered_map<Light, Cell> grid_map;
     for (const auto [index, light] : grid.enumerate()) {
         if (preset.contains(light) || light == target)
-            grid_map[light] = {static_cast<long>(index.i), static_cast<long>(index.j)};
+            grid_map[light] = {static_cast<int64_t>(index.i), static_cast<int64_t>(index.j)};
     }
 
     // Find orientation (8 possibles) - solvable with lin alg, but less clear
@@ -83,8 +83,8 @@ aoc::Result part2(const aoc::Input &input, bool sample) {
     const auto anchor_ref = preset.at(1);
 
     for (bool swap_axes : {false, true}) {
-        for (long sign_x : {-1L, 1L}) {
-            for (long sign_y : {-1L, 1L}) {
+        for (int64_t sign_x : {-1, 1}) {
+            for (int64_t sign_y : {-1, 1}) {
                 // Transform grid position to reference position, based on anchor and orientation
                 auto transform = [=](Cell position) -> Cell {
                     auto dx = position.first - anchor.first;

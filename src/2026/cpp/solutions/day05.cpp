@@ -3,9 +3,9 @@
 
 namespace day05 {
 
-struct Number { unsigned long value; };
-struct Multiply { unsigned long factor; };
-struct Divide { unsigned long divisor; };
+struct Number { uint64_t value; };
+struct Multiply { uint64_t factor; };
+struct Divide { uint64_t divisor; };
 struct Map { char from, to; };
 struct Octal {};
 struct Backspace {};
@@ -13,9 +13,9 @@ using Button = std::variant<Number, Multiply, Divide, Map, Octal, Backspace>;
 
 struct Microwave {
     std::vector<Button> buttons;
-    unsigned long max_value;
+    uint64_t max_value;
 
-    static Microwave from_input(const aoc::Input &input, unsigned long max_value) {
+    static Microwave from_input(const aoc::Input &input, uint64_t max_value) {
         const auto text = aoc::single(input);
         static const std::regex btn_regex(R"(\[(.*?)\])");
         auto begin = std::sregex_token_iterator(text.begin(), text.end(), btn_regex, 1);
@@ -25,9 +25,9 @@ struct Microwave {
         for (const auto &match : std::ranges::subrange(begin, end)) {
             const auto button = match.str();
             if (button.starts_with("*")) {
-                microwave.buttons.emplace_back(Multiply{.factor = std::stoul(button.substr(1))});
+                microwave.buttons.emplace_back(Multiply{.factor = std::stoull(button.substr(1))});
             } else if (button.starts_with("/")) {
-                microwave.buttons.emplace_back(Divide{.divisor = std::stoul(button.substr(1))});
+                microwave.buttons.emplace_back(Divide{.divisor = std::stoull(button.substr(1))});
             } else if (button.contains("->")) {
                 microwave.buttons.emplace_back(Map{.from = button[0], .to = button[3]});
             } else if (button == "oct") {
@@ -35,7 +35,7 @@ struct Microwave {
             } else if (button == "bksp") {
                 microwave.buttons.emplace_back(Backspace{});
             } else {
-                microwave.buttons.emplace_back(Number{.value = std::stoul(button)});
+                microwave.buttons.emplace_back(Number{.value = std::stoull(button)});
             }
         }
 
@@ -44,23 +44,23 @@ struct Microwave {
 };
 
 struct Display {
-    unsigned long value;
+    uint64_t value;
 
-    unsigned long operator()(Number btn) const { return value * 10 + btn.value; }
-    unsigned long operator()(Multiply btn) const { return value * btn.factor; }
-    unsigned long operator()(Divide btn) const { return value / btn.divisor; }
-    unsigned long operator()(Map btn) const {
+    uint64_t operator()(Number btn) const { return value * 10 + btn.value; }
+    uint64_t operator()(Multiply btn) const { return value * btn.factor; }
+    uint64_t operator()(Divide btn) const { return value / btn.divisor; }
+    uint64_t operator()(Map btn) const {
         auto digits = std::to_string(value);
         std::ranges::replace(digits, btn.from, btn.to);
-        return std::stoul(digits);
+        return std::stoull(digits);
     }
-    unsigned long operator()(Octal) const { return std::stoul(std::format("{:o}", value)); }
-    unsigned long operator()(Backspace) const { return value / 10; }
+    uint64_t operator()(Octal) const { return std::stoull(std::format("{:o}", value)); }
+    uint64_t operator()(Backspace) const { return value / 10; }
 };
 
-unsigned long solve(const Microwave &microwave, size_t max_presses) {
-    const auto neighbours = [&microwave](unsigned long display) {
-        std::vector<unsigned long> next;
+uint64_t solve(const Microwave &microwave, size_t max_presses) {
+    const auto neighbours = [&microwave](uint64_t display) {
+        std::vector<uint64_t> next;
         for (const auto &button : microwave.buttons) {
             const auto next_display = std::visit(Display{display}, button);
             if (next_display <= microwave.max_value)
@@ -73,11 +73,11 @@ unsigned long solve(const Microwave &microwave, size_t max_presses) {
 }
 
 aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
-    return solve(Microwave::from_input(input, ULONG_MAX), 3);
+    return solve(Microwave::from_input(input, UINT64_MAX), 3);
 }
 
 aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
-    return solve(Microwave::from_input(input, 9999), ULONG_MAX);
+    return solve(Microwave::from_input(input, 9999), SIZE_MAX);
 }
 
 } // namespace day05

@@ -6,7 +6,7 @@ namespace day09 {
 
 struct Trace {
     std::vector<aoc::Direction> openings;
-    unsigned long time;
+    uint64_t time;
 
     bool compatible_with(const Trace &neighbour, aoc::Direction direction) const {
         return std::ranges::contains(openings, direction)
@@ -120,8 +120,8 @@ bool full_repair(aoc::Grid<char> &mainboard) {
     return true;
 }
 
-unsigned long build_time(const aoc::Grid<char> &mainboard) {
-    auto total = 0UL;
+uint64_t build_time(const aoc::Grid<char> &mainboard) {
+    uint64_t total = 0;
     for (const auto [index, trace] : mainboard.enumerate()) {
         const auto trace_time = traces.at(trace).time;
         total += trace_time * (1 + index.j + index.i * 1000);

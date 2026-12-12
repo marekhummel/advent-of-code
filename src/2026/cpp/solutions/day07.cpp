@@ -4,9 +4,9 @@
 
 namespace day07 {
 
-struct Direct { long x, y; };
+struct Direct { int64_t x, y; };
 struct Relative {
-    long dx, dy;
+    int64_t dx, dy;
     std::string reference;
 };
 struct Between { std::string first, second; };
@@ -23,10 +23,10 @@ EmergencyMap parse(const aoc::Input &input) {
         std::smatch match;
         if (std::regex_match(line, match, direct)) {
             instructions[match[1].str()].push_back(
-                Direct{std::stol(match[2]), std::stol(match[3])});
+                Direct{std::stoll(match[2]), std::stoll(match[3])});
         } else if (std::regex_match(line, match, relative)) {
             instructions[match[1].str()].push_back(
-                Relative{std::stol(match[2]), std::stol(match[3]), match[4].str()});
+                Relative{std::stoll(match[2]), std::stoll(match[3]), match[4].str()});
         } else if (std::regex_match(line, match, between)) {
             instructions[match[1].str()].push_back(Between{match[2].str(), match[3].str()});
         } else {
@@ -101,7 +101,7 @@ std::optional<Direct> locate(const std::string &target, const EmergencyMap &inst
     const double x = locations(target_column, 0), y = locations(target_column, 1);
     if (std::abs(x - std::round(x)) > 1e-6 || std::abs(y - std::round(y)) > 1e-6)
         throw std::runtime_error("Target position is not integral");
-    return Direct{std::lround(x), std::lround(y)};
+    return Direct{std::llround(x), std::llround(y)};
 }
 
 aoc::Result solve(const aoc::Input &input, const std::string &target) {

@@ -5,17 +5,17 @@ namespace day11 {
 
 struct Operation {
     char op;
-    long long value;
+    int64_t value;
 
-    long long apply(long long acc) const { return op == '+' ? acc + value : value - acc; }
+    int64_t apply(int64_t acc) const { return op == '+' ? acc + value : value - acc; }
     Operation inverse() const { return op == '+' ? Operation{'+', -value} : *this; }
 };
 
 struct Condition {
     char op = '\0';
-    long long limit = 0;
+    int64_t limit = 0;
 
-    bool matches(long long acc) const {
+    bool matches(int64_t acc) const {
         return op == '\0' || (op == '<' && acc < limit) || (op == '>' && acc > limit);
     }
 };
@@ -41,7 +41,7 @@ std::vector<Instruction> parse(const aoc::Input &input) {
 }
 
 aoc::Result part1(const aoc::Input &input, bool /*sample*/) {
-    auto acc = 2026LL;
+    int64_t acc = 2026;
     for (const auto &[operation, condition] : parse(input)) {
         if (condition.matches(acc))
             acc = operation.apply(acc);
@@ -95,7 +95,7 @@ aoc::Result part2(const aoc::Input &input, bool /*sample*/) {
     }
 
     auto range_lengths = ranges | std::views::transform(&aoc::Range::length);
-    return std::ranges::fold_left(range_lengths, 0LL, std::plus{});
+    return std::ranges::fold_left(range_lengths, int64_t{0}, std::plus{});
 }
 
 } // namespace day11
