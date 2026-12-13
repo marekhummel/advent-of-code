@@ -1,6 +1,6 @@
 # 2025
 
-Solved in Elixir, partially in python (d10p2)
+Solved in Elixir except D10 P2, with both parts of D10 implemented in Python. D10 P2 uses a linear optimization solver in Python
 
 ### Overview
 ![Overview](../../progress/2025/overview.png)

@@ -1,3 +1,9 @@
 # 2026
 
-C++23 skeleton; no days solved yet.
+Solved in C++23, partially in golang (d07p1)
+
+### Overview
+![Overview](../../progress/2026/overview.png)
+
+### Final Star
+![Final Star](../../progress/2026/conclusion.png)

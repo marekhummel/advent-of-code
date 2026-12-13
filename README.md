@@ -4,20 +4,22 @@ My [Advent of Code](https://adventofcode.com/) solutions in Rust, Python, Go, Zi
 
 <img src="./progress/total.png" alt="Total Advent of Code progress" width="1037">
 
-| Year | Rust | Dart | Lua | Zig | Elixir | C++ | Python | Golang |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [2015](src/2015/README.md) | ✓ | - | - | - | - | - | - | 07 |
-| [2016](src/2016/README.md) | ✓ | - | - | - | - | - | - | 10 |
-| [2017](src/2017/README.md) | ✓ | - | - | - | - | - | - | - |
-| [2018](src/2018/README.md) | ✓ | - | - | - | - | - | - | - |
-| [2019](src/2019/README.md) | ✓ | - | - | - | - | - | - | - |
-| [2020](src/2020/README.md) | ✓ | - | - | - | - | - | - | - |
-| [2021](src/2021/README.md) | ✓ | - | - | - | - | - | - | - |
-| [2022](src/2022/README.md) | ✓ | ✓ | - | - | - | - | - | - |
-| [2023](src/2023/README.md) | ✓ | - | 01 | - | - | - | 01-06, 12, 24 | - |
-| [2024](src/2024/README.md) | 06 | - | - | ✓ | - | - | - | 24 |
-| [2025](src/2025/README.md) | - | - | - | - | ✓ | - |10 | - |
-| [2026](src/2026/README.md) | - | - | - | - | - | - | - | - |
+| Year                       | Rust  | Dart  | Lua   | Zig   | Elixir | C++   | Python        | Golang |
+| ---                        | :---: | :---: | :---: | :---: | :---:  | :---: | :---:         | :---:  |
+| [2015](src/2015/README.md) | ✓     | -     | -     | -     | -      | -     | -             | 07     |
+| [2016](src/2016/README.md) | ✓     | -     | -     | -     | -      | -     | -             | 10     |
+| [2017](src/2017/README.md) | ✓     | -     | -     | -     | -      | -     | -             | -      |
+| [2018](src/2018/README.md) | ✓     | -     | -     | -     | -      | -     | -             | -      |
+| [2019](src/2019/README.md) | ✓     | -     | -     | -     | -      | -     | -             | -      |
+| [2020](src/2020/README.md) | ✓     | -     | -     | -     | -      | -     | -             | -      |
+| [2021](src/2021/README.md) | ✓     | -     | -     | -     | -      | -     | -             | -      |
+| [2022](src/2022/README.md) | ✓     | ✓     | -     | -     | -      | -     | -             | -      |
+| [2023](src/2023/README.md) | ✓     | -     | ✓     | -     | -      | -     | 01-06, 12, 24 | -      |
+| [2024](src/2024/README.md) | 06    | -     | -     | ✓     | -      | -     | -             | 24     |
+| [2025](src/2025/README.md) | -     | -     | -     | -     | ✓*     | -     | 10            | -      |
+| [2026](src/2026/README.md) | -     | -     | -     | -     | -      | ✓     | -             | 07     |
+
+\* Elixir 2025 is complete except D10 P2, which is solved in Python
 
 See [progress/](progress/) for yearly screenshots and the linked year READMEs for individual summaries.
 
@@ -51,7 +53,8 @@ Language suffixes are `rust`, `python`, `golang`, `zig`, `elixir`, `cpp`, `lua` 
 
 | Task | Required variables | Optional variables | Purpose |
 | --- | --- | --- | --- |
-| `task list` | — | — | List year/language directories |
+| `task list` | — | `YEAR` | List days with solution files by year and language |
+| `task list:<language>` | — | `YEAR` | List days with solution files for one language |
 | `task run:<language>` | `YEAR` | `DAY`, `PART`, `MODE`, `OPTIMIZE` | Build, run, time and verify solutions |
 | `task verify:<language>` | — | `YEAR`, `DAY`, `PART`, `MODE` | Verify one language across selected years |
 | `task verify` | — | `YEAR`, `DAY`, `PART`, `MODE` | Verify all languages across selected years |

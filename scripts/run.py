@@ -1,4 +1,4 @@
-"""Build projects, then time solutions and compare their output with reference answers."""
+"""List available solutions, or build, time and verify them against reference answers."""
 
 import argparse
 import os
@@ -149,6 +149,9 @@ def _last_day(year: int) -> int:
 def main() -> int:
     # Args
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--list", action="store_true", help="List days without building or running"
+    )
     parser.add_argument("--lang", choices=ENTRY_POINTS)
     parser.add_argument("--year", type=int)
     parser.add_argument("--day", type=int)
@@ -194,6 +197,9 @@ def main() -> int:
             for day in days
             if 1 <= day <= last_day and _solution_file(project_path, language, day).is_file()
         ]
+        if args.list:
+            print(f"{year} {language:6}: {' '.join(f'{day:02}' for day in days) or '-'}")
+            continue
         if not days:
             continue
 
@@ -250,6 +256,8 @@ def main() -> int:
                     totals[result.status] += 1
                     if not args.hide_passed or result.status != "PASS":
                         print_case(prefix, day, part, mode, result)
+    if args.list:
+        return 0
     if not totals:
         parser.error("No matching solution files found")
 
