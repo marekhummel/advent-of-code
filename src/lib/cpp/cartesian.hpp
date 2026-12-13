@@ -42,6 +42,7 @@ class Direction {
     constexpr Direction inverse() const { return turn(2); }
 
     bool operator==(const Direction &) const = default;
+    auto operator<=>(const Direction &) const = default;
 
     // North decreases j; check Grid::contains before accessing the resulting index
     friend Index operator+(Index index, Direction direction) {
