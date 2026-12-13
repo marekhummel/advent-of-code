@@ -20,8 +20,7 @@ std::vector<aoc::Index> find(const aoc::Grid<char> &region, char target) {
 std::map<aoc::Index, uint64_t> shelter_distances(const aoc::Grid<char> &region) {
     // Define robot movement, which is blocked by walls
     const auto neighbours = [&region](aoc::Index current) {
-        return aoc::compass
-               | std::views::transform([current](auto direction) { return current + direction; })
+        return current.neighbours()
                | std::views::filter([&region](aoc::Index index) { return region[index] != '#'; });
     };
 
@@ -73,7 +72,7 @@ uint64_t shelter_multicast(const aoc::Grid<char> &region) {
 
     // Run A*
     auto robots = find(region, '@');
-    const auto steps = aoc::astar(robots, neighbours, is_goal, heuristic);
+    const auto steps = aoc::astar(robots, neighbours, heuristic, is_goal);
     if (!steps)
         throw std::runtime_error("No shared route to shelter");
     return *steps;

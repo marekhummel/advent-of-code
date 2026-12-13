@@ -14,6 +14,7 @@ int main(int argc, char *argv[]) {
                         {9, AOC_SOLUTION(day09)},
                         {10, AOC_SOLUTION(day10)},
                         {11, AOC_SOLUTION(day11)},
+                        {12, AOC_SOLUTION(day12)},
                         // aoc:solutions
                     });
 }

@@ -28,8 +28,8 @@ const std::unordered_map<char, Trace> traces{
 // Candidates stay as lazy view to avoid unneccessary allocations
 auto trace_candidates(const aoc::Grid<char> &mainboard, aoc::Index index) {
     const auto fits = [&mainboard, index](char trace) {
-        for (const auto direction : aoc::compass) {
-            const auto neighbour = mainboard.get(index + direction, '#');
+        for (const auto [direction, adjacent] : std::views::zip(aoc::compass, index.neighbours())) {
+            const auto neighbour = mainboard.get(adjacent, '#');
             if (neighbour == '.')
                 continue;
 
